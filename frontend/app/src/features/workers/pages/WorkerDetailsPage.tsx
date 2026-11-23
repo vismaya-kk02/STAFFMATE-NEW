@@ -69,6 +69,8 @@ export interface Worker {
   /** Did not start tab: date the case was closed and the start date that was expected. */
   closedOn?: string;
   expectedStart?: string;
+  /** Optional note entered in the "Did not start" dialog. */
+  closedNote?: string;
 }
 
 /* ---------- Data (57 workers) ---------- */
@@ -533,6 +535,7 @@ interface ProfilePatch {
   labourOffice?: string;
   closedOn?: string;
   expectedStart?: string;
+  closedNote?: string;
   report?: ReportInfo;
 }
 
@@ -1131,6 +1134,64 @@ function LabourOfficeDialog({ worker, onClose, onSave }: {
   );
 }
 
+/* ---------- Did not start dialog ---------- */
+function DidNotStartDialog({ worker, onClose, onConfirm }: {
+  worker: Worker;
+  onClose: () => void;
+  onConfirm: (dateIso: string, note: string) => void;
+}): React.JSX.Element {
+  const [date, setDate] = useState(AS_OF);
+  const [note, setNote] = useState("");
+
+  // Esc closes the dialog
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="tm-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="tm-dialog tr-dialog dns-dialog" role="dialog" aria-modal="true" aria-labelledby="dns-title">
+        <div className="tm-head">
+          <h2 id="dns-title">Did not start — {worker.name}</h2>
+          <button type="button" className="tm-close" aria-label="Close" onClick={onClose}><X size={18} /></button>
+        </div>
+
+        <div className="tm-grid">
+          <label className="tm-field">
+            <span>Closed on <b>*</b></span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          </label>
+          <label className="tm-field tm-wide">
+            <span>Note</span>
+            <input
+              value={note}
+              placeholder="e.g. Did not arrive; no contact"
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <p className="tm-note">
+          The worker never started employment. This is not a termination and is not counted as a joiner or leaver.
+          The profile is kept as a record.
+        </p>
+
+        <button
+          type="button"
+          className="sm-btn sm-btn-primary tm-submit"
+          disabled={!date}
+          onClick={() => onConfirm(date, note.trim())}
+        >
+          Mark as did not start
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /* ---------- Tasks & Notes (worker profile tab) ---------- */
 type TaskStatus = "Open" | "In Progress" | "Done";
 interface TaskComment { author: string; text: string }
@@ -1273,6 +1334,7 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [transferFacOpen, setTransferFacOpen] = useState(false); // "Transfer Facility" dialog
   const [labourOpen, setLabourOpen] = useState(false); // "Record Labour Office notification" dialog
+  const [dnsOpen, setDnsOpen] = useState(false); // "Did not start" dialog
   // set once the deregistration document is uploaded (SM-1154 starts with it already uploaded)
   const [deregFile, setDeregFile] = useState<string | null>(
     () => (worker.terminating && DEREG_UPLOADED.has(worker.id) ? "sp_deregistration.pdf" : null),
@@ -1313,8 +1375,8 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
     setLabourOpen(true);
   };
 
-  // Close the case: the worker never started (the "Did not start" button shown while the Did-not-start check is pending)
-  const markDidNotStart = () => {
+  // Close the case: the worker never started (confirmed in the "Did not start" dialog)
+  const markDidNotStart = (dateIso: string, note: string) => {
     onSave(
       {
         name: worker.name,
@@ -1323,11 +1385,13 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
         project: null,
         ended: false,
         pendingSince: undefined,
-        closedOn: isoToDisp(AS_OF),
+        closedOn: isoToDisp(dateIso),
         expectedStart: d.workStart,
+        closedNote: note || undefined,
       },
       { pendingSince: undefined },
     );
+    setDnsOpen(false);
     setTermNote(`${worker.name} (${worker.id}) marked as Did not start.`);
   };
 
@@ -1451,7 +1515,7 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
         </div>
         <div className="wd-head-btns">
           {(dnsCheck || worker.status === "In preparation") && (
-            <button type="button" className="sm-btn sm-btn-outline" onClick={markDidNotStart}>
+            <button type="button" className="sm-btn sm-btn-outline" onClick={() => setDnsOpen(true)}>
               <XCircle size={16} /> Did not start
             </button>
           )}
@@ -1551,6 +1615,7 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
               ? ([
                   ["Expected start", worker.expectedStart ?? d.workStart],
                   ["Case closed on", worker.closedOn ?? "—"],
+                  ...(worker.closedNote ? [["Note", worker.closedNote]] : []),
                 ] as [string, React.ReactNode][])
               : []),
           ])}
@@ -2040,6 +2105,14 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
         />
       )}
 
+      {dnsOpen && (
+        <DidNotStartDialog
+          worker={worker}
+          onClose={() => setDnsOpen(false)}
+          onConfirm={markDidNotStart}
+        />
+      )}
+
       {termOpen && (
         <TerminationDialog
           worker={worker}
@@ -2524,8 +2597,25 @@ html[data-theme="dark"] .wd-departure{background:#4a3414;color:#ffd9a0}
 .tr-dialog .tm-field{font-size:13px;gap:7px}
 .tr-dialog .tm-field input,.tr-dialog .tm-select select{height:38px;font-size:13px;padding:0 12px;border-radius:9px}
 .tr-dialog .tm-select svg{top:12px}
-.tr-dialog .tm-grid{gap:16px 18px;margin-bottom:18px}
+.tr-dialog .tm-grid{gap:12px 18px;margin-bottom:18px}
 .tr-dialog .tm-submit{height:36px;padding:0 18px;font-size:14px;border-radius:9px;border:none}
+
+/* ---- Did not start dialog (larger layout, matches the design screenshot) ---- */
+.tm-dialog.dns-dialog{max-width:720px;padding:24px 22px;border-radius:24px}
+.dns-dialog .tm-head{margin-bottom:18px}
+.dns-dialog .tm-head h2{font-size:20px;font-weight:600}
+.dns-dialog .tm-grid{grid-template-columns:460px 1fr;gap:16px 0;margin-bottom:14px}
+.dns-dialog .tm-field{font-size:13px;gap:10px}
+.dns-dialog .tm-field input{height:40px;font-size:13px;padding:0 18px;border-radius:10px}
+.dns-dialog .tm-note{font-size:13px;line-height:1.5;margin-bottom:14px}
+.dns-dialog .tm-submit{height:40px;padding:0 14px;font-size:13px;font-weight:550;border-radius:10px}
+@media (max-width:1100px){
+  .dns-dialog{padding:24px 24px 26px}
+  .dns-dialog .tm-grid{grid-template-columns:1fr}
+  .dns-dialog .tm-head h2{font-size:20px}
+  .dns-dialog .tm-field,.dns-dialog .tm-note{font-size:14px}
+  .dns-dialog .tm-field input,.dns-dialog .tm-submit{height:40px;font-size:15px}
+}
 
 /* slim rounded scrollbar inside the dialogs */
 .tm-dialog::-webkit-scrollbar{width:10px}

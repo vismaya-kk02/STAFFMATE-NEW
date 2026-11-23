@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent,
-  DialogTitle, FormControlLabel, IconButton, MenuItem, Stack, Table, TableBody,
-  TableCell, TableHead, TableRow, TextField, Typography,
+  Alert, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent,
+  DialogTitle, FormControlLabel, IconButton, MenuItem, Table, TableBody,
+  TableCell, TableHead, TableRow, TextField,
   type TextFieldProps,
 } from '@mui/material';
+import { useColorScheme, useTheme } from '@mui/material/styles';
 import CloseIcon from '@mui/icons-material/Close';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
@@ -60,57 +61,54 @@ const STEPS = [
   { label: '8. Summary', icon: <img src="/images/summary.svg" alt="Summary" width={16} height={16} /> },
 ];
 
-const GREEN = '#14632c';
-const GREEN_SOFT = '#c8ebcf';
-const GREEN_LINE = '#2e7d32';
+// the dropdown menus open in a portal outside the dialog, so they get their own class
+const MENU_PROPS = { className: 'aw-menu' };
 
-/* ---------- size scale (tweak these to make the whole page bigger/smaller) ---------- */
-
-const FS = { label: 13, body: 13, field: 13, note: 12, title: 16, chip: 13, btn: 13, summary: 13, heading: 15 };
+/* ---------- theme mode ----------
+ * Single source of truth: the app's existing MUI theme.
+ * - If the app uses MUI colour schemes (CSS variables), useColorScheme() knows the live scheme.
+ * - Otherwise the classic theme.palette.mode is used.
+ * The result is written to the dialog as data-aw-mode, and ONLY that attribute scopes dark styles.
+ * Nothing here changes the app theme; clicking a step only changes `step`.
+ */
+function useDialogMode(): 'light' | 'dark' {
+  const theme = useTheme();
+  const { colorScheme } = useColorScheme();
+  return (colorScheme ?? theme.palette.mode) === 'dark' ? 'dark' : 'light';
+}
 
 /* ---------- small helpers ---------- */
 
-const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '8px', bgcolor: '#fff' },
-  '& .MuiInputBase-input': { fontSize: FS.field, py: '10.5px', px: '12px' },
-};
-const labelSx = { fontSize: FS.label, color: '#3c3c3c', mb: 0.75 };
-
 function Field({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
   return (
-    <Box>
-      <Typography sx={labelSx}>{label}{required && ' *'}</Typography>
+    <div className="aw-field">
+      <div className="aw-label">{label}{required && ' *'}</div>
       {children}
-    </Box>
+    </div>
   );
 }
 
-const Grid2 = ({ children }: { children: ReactNode }) => (
-  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2, rowGap: 2.25 }}>{children}</Box>
-);
+const Grid2 = ({ children }: { children: ReactNode }) => <div className="aw-grid2">{children}</div>;
 
 function FileInput({ file, onChange, accept }: { file: File | null; onChange: (f: File | null) => void; accept?: string }) {
   return (
-    <Box sx={{ border: '1px solid #c4c4c4', borderRadius: '8px', px: 1.5, py: 0.75, minHeight: 40, display: 'flex', flexDirection: 'column', justifyContent: 'center', bgcolor: '#fff', fontSize: FS.field }}>
+    <div className="aw-file">
       <input type="file" accept={accept} onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
-      {file && <Typography variant="caption" sx={{ display: 'block', mt: 0.5 }}>{file.name}</Typography>}
-    </Box>
+      {file && <span className="aw-file-name">{file.name}</span>}
+    </div>
   );
 }
 
-const note = (text: string) => (
-  <Typography sx={{ color: '#6b6b6b', fontSize: FS.note, lineHeight: 1.55 }}>{text}</Typography>
-);
+const note = (text: string) => <p className="aw-note">{text}</p>;
 
-function spBadge(f: WorkerForm) {
-  if (!f.spEvidence) return { text: 'SP – Not Registered', color: '#c62828', bg: '#fdeaea' };
-  if (!f.spVerified) return { text: 'SP – Pending verification', color: '#b26a00', bg: '#fff3e0' };
-  if (!f.spEffectiveFrom) return { text: 'SP – Verified, no effective date', color: '#b26a00', bg: '#fff3e0' };
-  return { text: 'SP – Registered', color: GREEN, bg: '#e6f4ea' };
+type Tone = 'ok' | 'warn' | 'bad';
+
+function spBadge(f: WorkerForm): { text: string; tone: Tone } {
+  if (!f.spEvidence) return { text: 'SP – Not Registered', tone: 'bad' };
+  if (!f.spVerified) return { text: 'SP – Pending verification', tone: 'warn' };
+  if (!f.spEffectiveFrom) return { text: 'SP – Verified, no effective date', tone: 'warn' };
+  return { text: 'SP – Registered', tone: 'ok' };
 }
-
-const alertSx = { bgcolor: '#ffe0b2', color: '#7a4a00', borderRadius: '8px', fontSize: FS.body, py: 0.25 };
-const btnSx = { fontSize: FS.btn, textTransform: 'none', borderRadius: '8px', px: 2, py: 0.5, minHeight: 34, minWidth: 0, lineHeight: 1.4 } as const;
 
 /* ---------- page ---------- */
 
@@ -132,11 +130,25 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
     onClose?.();
   };
 
+  const mode = useDialogMode();
+
   const [form, setForm] = useState<WorkerForm>(EMPTY);
   const [docs, setDocs] = useState<Record<string, File | null>>({});
-  const [step, setStep] = useState(0);
+  /* Wizard step is stored PER THEME MODE, so light and dark navigate independently.
+     - both modes start on Identification (index 0)
+     - `step` is always the active mode's step; `setStep` writes only to the active mode
+     - switching theme just changes `mode`, so each mode's last step is restored untouched */
+  const [stepByMode, setStepByMode] = useState<Record<'light' | 'dark', number>>({ light: 0, dark: 0 });
+  const step = stepByMode[mode];
+  const setStep = (next: number | ((s: number) => number)) =>
+    setStepByMode((prev) => ({
+      ...prev,
+      [mode]: typeof next === 'function' ? next(prev[mode]) : next,
+    }));
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // a validation message belongs to the theme view it was raised in
+  useEffect(() => { setError(null); }, [mode]);
   const dropRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLInputElement>(null);
   const addTarget = useRef<string>('');
@@ -147,7 +159,8 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
     onChange: (e) => set(k, e.target.value as never),
     fullWidth: true,
     size: 'small',
-    sx: fieldSx,
+    className: 'aw-input',
+    slotProps: { select: { MenuProps: MENU_PROPS } },
   });
   const date = (k: keyof WorkerForm): TextFieldProps => ({
     ...text(k),
@@ -178,6 +191,7 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
   };
 
   const saveAndContinue = () => { if (save()) setStep((s) => Math.min(s + 1, STEPS.length - 1)); };
+  const goBack = () => setStep((s) => Math.max(s - 1, 0));
   const submit = () => { if (save()) { onSaved?.(form, 'Pending Review'); handleClose(); } };
   const draft = () => { if (save()) onSaved?.(form, 'Draft'); };
 
@@ -192,12 +206,13 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
   /* ----- step bodies ----- */
 
   const bodies: ReactNode[] = [
-    <Stack spacing={2.25} key="id">
+    <div className="aw-stack" key="id">
       <Grid2>
         <Field label="First Name" required><TextField {...text('firstName')} /></Field>
         <Field label="Surname" required><TextField {...text('surname')} /></Field>
         <Field label="Internal ID">
-          <TextField value={form.internalId} fullWidth size="small" sx={fieldSx} slotProps={{ input: { readOnly: true } }}
+          <TextField value={form.internalId} fullWidth size="small" className="aw-input"
+            slotProps={{ input: { readOnly: true } }}
             placeholder="Assigned automatically on first save" />
         </Field>
         <Field label="Date of Birth"><TextField {...date('dob')} /></Field>
@@ -207,9 +222,9 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
         </Field>
       </Grid2>
       {note('A draft may be created with just a first name and surname — the system assigns an ID immediately on Save Draft. Everything else can be completed later.')}
-    </Stack>,
+    </div>,
 
-    <Stack spacing={2.25} key="contact">
+    <div className="aw-stack" key="contact">
       <Grid2>
         <Field label="Telephone"><TextField {...text('telephone')} /></Field>
         <Field label="Email"><TextField {...text('email')} type="email" /></Field>
@@ -219,38 +234,38 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
         <Field label="Emergency Contact Name"><TextField {...text('emergencyName')} /></Field>
         <Field label="Emergency Contact Phone"><TextField {...text('emergencyPhone')} /></Field>
       </Grid2>
-    </Stack>,
+    </div>,
 
-    <Stack spacing={2.25} key="prep">
+    <div className="aw-stack" key="prep">
       <Grid2>
         <Field label="Responsible Coordinator" required>
           <TextField select {...text('coordinator')}>
-            {COORDINATORS.map((c) => <MenuItem key={c} value={c} sx={{ fontSize: FS.field }}>{c}</MenuItem>)}
+            {COORDINATORS.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
           </TextField>
         </Field>
         <Field label="Planned Arrival Date"><TextField {...date('arrivalDate')} /></Field>
         <Field label="Planned Work Start"><TextField {...date('workStart')} /></Field>
         <Field label="Intended Project (optional)">
-          <TextField select {...text('intendedProject')} slotProps={{ select: { displayEmpty: true } }}>
-            <MenuItem value="" sx={{ fontSize: FS.field }}>— none yet —</MenuItem>
-            {PROJECTS.map((p) => <MenuItem key={p} value={p} sx={{ fontSize: FS.field }}>{p}</MenuItem>)}
+          <TextField select {...text('intendedProject')} slotProps={{ select: { displayEmpty: true, MenuProps: MENU_PROPS } }}>
+            <MenuItem value="">— none yet —</MenuItem>
+            {PROJECTS.map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
           </TextField>
         </Field>
         <Field label="Coordinator interest?">
           <TextField select {...text('coordinatorInterest')}>
-            <MenuItem value="No" sx={{ fontSize: FS.field }}>No</MenuItem>
-            <MenuItem value="Yes" sx={{ fontSize: FS.field }}>Yes</MenuItem>
+            <MenuItem value="No">No</MenuItem>
+            <MenuItem value="Yes">Yes</MenuItem>
           </TextField>
         </Field>
       </Grid2>
       {note('Selecting an intended project here does not create an assignment — it’s informational until you complete Step 5.')}
-    </Stack>,
+    </div>,
 
-    <Stack spacing={2.25} key="emp">
+    <div className="aw-stack" key="emp">
       <Grid2>
         <Field label="Employment Relationship">
           <TextField select {...text('employmentRelationship')}>
-            {EMPLOYMENT.map((e) => <MenuItem key={e} value={e} sx={{ fontSize: FS.field }}>{e}</MenuItem>)}
+            {EMPLOYMENT.map((e) => <MenuItem key={e} value={e}>{e}</MenuItem>)}
           </TextField>
         </Field>
         <Field label="Employment Start Date"><TextField {...date('employmentStart')} /></Field>
@@ -260,72 +275,74 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
         <FileInput file={form.spEvidence} onChange={(f) => set('spEvidence', f)} />
       </Field>
       <FormControlLabel
-        control={<Checkbox size="small" checked={form.spVerified} onChange={(e) => set('spVerified', e.target.checked)}
-          sx={{ '&.Mui-checked': { color: GREEN } }} />}
-        slotProps={{ typography: { sx: { fontSize: FS.body } } }}
+        className="aw-check"
+        control={<Checkbox size="small" checked={form.spVerified} onChange={(e) => set('spVerified', e.target.checked)} />}
         label="I confirm this registration evidence has been reviewed (verification — authorised users only)"
       />
       {note('There is no separate status picker — the badge is derived here from whether evidence exists, whether it’s verified, and the effective date, exactly as it will be in the worker profile. An assignment cannot be activated without verified SP registration effective on the planned start date. This is enforced on save, not just in the UI.')}
-    </Stack>,
+    </div>,
 
-    <Stack spacing={2.25} key="assign">
+    <div className="aw-stack" key="assign">
       <Grid2>
         <Field label="Project">
-          <TextField select {...text('project')} slotProps={{ select: { displayEmpty: true } }}>
-            <MenuItem value="" sx={{ fontSize: FS.field }}>— not yet —</MenuItem>
-            {PROJECTS.map((p) => <MenuItem key={p} value={p} sx={{ fontSize: FS.field }}>{p}</MenuItem>)}
+          <TextField select {...text('project')} slotProps={{ select: { displayEmpty: true, MenuProps: MENU_PROPS } }}>
+            <MenuItem value="">— not yet —</MenuItem>
+            {PROJECTS.map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
           </TextField>
         </Field>
         <Field label="Role"><TextField {...text('role')} placeholder="e.g. Production Operator" /></Field>
         <Field label="Assignment Start Date"><TextField {...date('assignmentStart')} /></Field>
       </Grid2>
       {!(form.spVerified && form.spEvidence) && (
-        <Alert severity="warning" icon={<InfoDot />} sx={alertSx}>
+        <Alert severity="warning" icon={<InfoDot />} className="aw-alert">
           SP registration is not yet verified — this assignment will save as <b>Planned/Blocked</b> and remain inactive until verified.
         </Alert>
       )}
-    </Stack>,
+    </div>,
 
-    <Stack spacing={2.25} key="acc">
+    <div className="aw-stack" key="acc">
       <Grid2>
         <Field label="Facility">
-          <TextField select {...text('facility')} slotProps={{ select: { displayEmpty: true } }}>
-            <MenuItem value="" sx={{ fontSize: FS.field }}>— not accommodated —</MenuItem>
-            {FACILITIES.map((p) => <MenuItem key={p} value={p} sx={{ fontSize: FS.field }}>{p}</MenuItem>)}
+          <TextField select {...text('facility')} slotProps={{ select: { displayEmpty: true, MenuProps: MENU_PROPS } }}>
+            <MenuItem value="">— not accommodated —</MenuItem>
+            {FACILITIES.map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
           </TextField>
         </Field>
         <Field label="Stay Start (planned)"><TextField {...date('stayStart')} /></Field>
         <Field label="Planned Departure"><TextField {...date('plannedDeparture')} /></Field>
       </Grid2>
       {note('A planned stay is information only — it does not reduce available bed capacity until actual check-in is recorded.')}
-    </Stack>,
+    </div>,
 
-    <Stack spacing={2.25} key="docs">
-      <Typography sx={{ color: '#555', fontSize: FS.body }}>
+    <div className="aw-stack" key="docs">
+      <p className="aw-lead">
         Upload what you have now — this checklist can be completed progressively. Missing items are tracked, not blocking.
-      </Typography>
-      <Box
+      </p>
+      <div
+        className="aw-drop"
+        role="button"
+        tabIndex={0}
         onClick={() => dropRef.current?.click()}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && dropRef.current?.click()}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); dropFiles(e.dataTransfer.files); }}
-        sx={{ border: `2px dashed ${GREEN_LINE}`, borderRadius: '10px', color: GREEN, textAlign: 'center',
-          py: 2, px: 2, cursor: 'pointer', '&:hover': { bgcolor: '#f3faf4' } }}>
+      >
         <CloudUploadOutlinedIcon fontSize="small" />
-        <Typography sx={{ fontSize: FS.body }}>Drag files here or click to upload — PDF, JPG, PNG. Assign a category to each file.</Typography>
+        <div>Drag files here or click to upload — PDF, JPG, PNG. Assign a category to each file.</div>
         <input ref={dropRef} type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png"
           onChange={(e) => { dropFiles(e.target.files); e.target.value = ''; }} />
-      </Box>
+      </div>
       <input ref={addRef} type="file" hidden accept=".pdf,.jpg,.jpeg,.png"
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) setDocs((d) => ({ ...d, [addTarget.current]: f }));
           e.target.value = '';
         }} />
-      <Table size="small">
+      <Table size="small" className="aw-table">
         <TableHead>
           <TableRow>
             {['CATEGORY', 'FILE(S)', 'STATUS', ''].map((h, i) => (
-              <TableCell key={`${h}-${i}`} sx={{ fontSize: 11, fontWeight: 600, color: '#444', borderBottom: '1px solid #e6e6e6', py: 0.75 }}>{h}</TableCell>
+              <TableCell key={`${h}-${i}`} className="aw-th">{h}</TableCell>
             ))}
           </TableRow>
         </TableHead>
@@ -334,15 +351,15 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
             const f = docs[c];
             return (
               <TableRow key={c}>
-                <TableCell sx={{ fontWeight: 600, fontSize: FS.body, py: 0.75 }}>{c}</TableCell>
-                <TableCell sx={{ color: '#666', fontSize: FS.body, py: 0.75 }}>{f ? f.name : '— not uploaded'}</TableCell>
-                <TableCell sx={{ py: 0.75 }}>
+                <TableCell className="aw-td aw-td-strong">{c}</TableCell>
+                <TableCell className="aw-td aw-td-muted">{f ? f.name : '— not uploaded'}</TableCell>
+                <TableCell className="aw-td">
                   <Chip size="small" label={f ? 'Uploaded' : 'Missing'}
-                    icon={<Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: f ? GREEN : '#c62828', ml: '8px !important' }} />}
-                    sx={{ bgcolor: f ? '#e6f4ea' : '#fdeaea', color: f ? GREEN : '#c62828', fontWeight: 500, fontSize: 12, height: 22 }} />
+                    icon={<span className="aw-dot" />}
+                    className={`aw-chip ${f ? 'ok' : 'bad'}`} />
                 </TableCell>
-                <TableCell align="right" sx={{ py: 0.75 }}>
-                  <Button size="small" sx={{ color: GREEN, fontSize: FS.body, textTransform: 'none', minWidth: 0 }}
+                <TableCell align="right" className="aw-td">
+                  <Button size="small" className="aw-link-btn"
                     onClick={() => { addTarget.current = c; addRef.current?.click(); }}>
                     {f ? 'Replace' : 'Add'}
                   </Button>
@@ -352,102 +369,97 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
           })}
         </TableBody>
       </Table>
-    </Stack>,
+    </div>,
 
-    <Box key="sum" sx={{ border: '1px solid #e3e3e3', borderRadius: '10px', p: 1.75 }}>
-      <Typography sx={{ fontWeight: 600, fontSize: FS.heading, mb: 1 }}>
+    <div key="sum" className="aw-summary">
+      <div className="aw-summary-title">
         Profile Summary — {form.firstName || form.surname ? `${form.firstName} ${form.surname}`.trim() : '(no name)'}{' '}
         {savedAt ? `(${form.internalId})` : '(not yet saved)'}
-      </Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '140px 1fr', rowGap: 0.9, fontSize: FS.summary, alignItems: 'center' }}>
-        <span style={{ color: '#666' }}>Completeness</span>
+      </div>
+      <div className="aw-summary-grid">
+        <span className="aw-muted">Completeness</span>
         <span>{uploaded} of {DOC_CATEGORIES.length} document items uploaded, {5 - coreMissing.length}/5 core fields complete</span>
-        <span style={{ color: '#666' }}>Coordinator</span><span>{form.coordinator}</span>
-        <span style={{ color: '#666' }}>Project</span><span>{form.project || form.intendedProject || 'None selected'}</span>
-        <span style={{ color: '#666' }}>SP Status</span>
+        <span className="aw-muted">Coordinator</span><span>{form.coordinator}</span>
+        <span className="aw-muted">Project</span><span>{form.project || form.intendedProject || 'None selected'}</span>
+        <span className="aw-muted">SP Status</span>
         <span>
           {(() => { const b = spBadge(form); return (
-            <Chip size="small" label={b.text}
-              icon={<Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: b.color, ml: '8px !important' }} />}
-              sx={{ bgcolor: b.bg, color: b.color, fontSize: 12, height: 22 }} />
+            <Chip size="small" label={b.text} icon={<span className="aw-dot" />} className={`aw-chip ${b.tone}`} />
           ); })()}
         </span>
-        <span style={{ color: '#666' }}>Accommodation</span><span>{form.facility || 'Not yet assigned'}</span>
-      </Box>
-      <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+        <span className="aw-muted">Accommodation</span><span>{form.facility || 'Not yet assigned'}</span>
+      </div>
+      <div className="aw-stack aw-stack-tight">
         {coreMissing.length > 0 && (
-          <Alert severity="warning" icon={<InfoDot />} sx={alertSx}>
+          <Alert severity="warning" icon={<InfoDot />} className="aw-alert">
             Missing: {coreMissing.join(', ')}
           </Alert>
         )}
         {uploaded < DOC_CATEGORIES.length && (
-          <Alert severity="warning" icon={<InfoDot />} sx={alertSx}>
+          <Alert severity="warning" icon={<InfoDot />} className="aw-alert">
             {DOC_CATEGORIES.length - uploaded} document item(s) still not uploaded
           </Alert>
         )}
-        <Alert severity="info" icon={<InfoDot />} sx={{ ...alertSx, bgcolor: '#dbe8fb', color: '#1a4fa0' }}>
+        <Alert severity="info" icon={<InfoDot />} className="aw-alert aw-alert-info">
           This profile will save as <b>{coreMissing.length || uploaded < DOC_CATEGORIES.length ? 'Pending Review' : 'Complete'}</b>.
         </Alert>
         <Field label="Notes for reviewer">
           <TextField {...text('notes')} multiline minRows={2} />
         </Field>
-      </Stack>
-    </Box>,
+      </div>
+    </div>,
   ];
 
   const last = step === STEPS.length - 1;
 
   return (
-    <Dialog open={isOpen} onClose={handleClose} fullWidth maxWidth={false}
-      slotProps={{
-        paper: { sx: { width: '840px', borderRadius: '14px', maxHeight: '86vh' } },
-        // blurred + lightly tinted page behind the dialog
-        backdrop: {
-          sx: {
-            backdropFilter: 'blur(6px)',
-            WebkitBackdropFilter: 'blur(6px)',
-            backgroundColor: 'rgba(15, 23, 20, 0.35)',
-          },
-        },
-      }}>
-      <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 3.5, pb: 1.5, px: 3.5 }}>
-        <Typography sx={{ fontSize: FS.title, fontWeight: 600 }}>{title}</Typography>
-        <IconButton size="small" onClick={handleClose} aria-label="Close"><CloseIcon fontSize="small" /></IconButton>
-      </DialogTitle>
+    <>
+      <style>{css}</style>
+      <Dialog open={isOpen} onClose={handleClose} fullWidth maxWidth={false}
+        slotProps={{
+          // data-aw-mode is the ONLY hook the dark styles use (cast avoids the excess-property check on data-*)
+          paper: { className: 'aw-paper', ...({ 'data-aw-mode': mode } as object) },
+          // blurred + lightly tinted page behind the dialog
+          backdrop: { className: 'aw-backdrop' },
+        }}>
+        <DialogTitle className="aw-title">
+          <span className="aw-title-text">{title}</span>
+          <IconButton size="small" onClick={handleClose} aria-label="Close"><CloseIcon fontSize="small" /></IconButton>
+        </DialogTitle>
 
-      <StepTabs active={step} onSelect={setStep} />
+        <StepTabs active={step} onSelect={setStep} />
 
-      <DialogContent sx={{ px: 3.5, pt: 1.5, pb: 3 }}>
-        {error && <Alert severity="error" sx={{ mb: 1.5, fontSize: FS.body }}>{error}</Alert>}
-        {bodies[step]}
-      </DialogContent>
+        <DialogContent className="aw-content">
+          {error && <Alert severity="error" className="aw-error">{error}</Alert>}
+          {bodies[step]}
+        </DialogContent>
 
-      <DialogActions sx={{ px: 3.5, py: 2, borderTop: '1px solid #e6e6e6', justifyContent: 'space-between' }}>
-        <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', color: '#555' }}>
-          <AccessTimeIcon fontSize="small" />
-          <Typography sx={{ fontSize: FS.body }}>{savedAt ? `Saved at ${savedAt}` : 'Not saved yet'}</Typography>
-        </Stack>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          {step > 0 && (
-            <Button onClick={() => setStep(step - 1)} sx={{ ...btnSx, color: GREEN, fontWeight: 500 }}>Back</Button>
-          )}
-          <Button variant="outlined" onClick={draft} sx={{ ...btnSx, color: '#222', borderColor: '#d5d5d5' }}>
-            Save Draft
-          </Button>
-          {last ? (
-            <Button variant="contained" startIcon={<SendIcon fontSize="small" />} onClick={submit}
-              sx={{ ...btnSx, bgcolor: GREEN, '&:hover': { bgcolor: '#0f4f23' } }}>
-              Submit for Review
+        <DialogActions className="aw-actions">
+          <div className="aw-saved">
+            <AccessTimeIcon fontSize="small" />
+            <span>{savedAt ? `Saved at ${savedAt}` : 'Not saved yet'}</span>
+          </div>
+          <div className="aw-actions-right">
+            {step > 0 && (
+              <Button onClick={goBack} className="aw-btn aw-btn-back">Back</Button>
+            )}
+            <Button variant="outlined" onClick={draft} className="aw-btn aw-btn-outline">
+              Save Draft
             </Button>
-          ) : (
-            <Button variant="contained" onClick={saveAndContinue}
-              sx={{ ...btnSx, bgcolor: GREEN, '&:hover': { bgcolor: '#0f4f23' } }}>
-              Save &amp; Continue
-            </Button>
-          )}
-        </Stack>
-      </DialogActions>
-    </Dialog>
+            {last ? (
+              <Button variant="contained" startIcon={<SendIcon fontSize="small" />} onClick={submit}
+                className="aw-btn aw-btn-primary">
+                Submit for Review
+              </Button>
+            ) : (
+              <Button variant="contained" onClick={saveAndContinue} className="aw-btn aw-btn-primary">
+                Save &amp; Continue
+              </Button>
+            )}
+          </div>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 }
 
@@ -488,56 +500,225 @@ function StepTabs({ active, onSelect }: { active: number; onSelect: (i: number) 
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.6, behavior: 'smooth' });
   };
 
-  const arrowSx = {
-    flexShrink: 0, width: 28, height: 28, border: '1px solid #d9dde3', color: GREEN, bgcolor: '#fff',
-    '&:hover': { bgcolor: '#f1f7f2' },
-    '&.Mui-disabled': { color: '#c3c8d0', bgcolor: '#f9fafb' },
-  } as const;
-
   return (
-    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', px: 3.5, pb: 2, flexShrink: 0 }}>
-      <IconButton aria-label="Previous steps" disabled={!canLeft} onClick={() => nudge(-1)} sx={arrowSx}>
+    <div className="aw-tabs">
+      <IconButton aria-label="Previous steps" disabled={!canLeft} onClick={() => nudge(-1)} className="aw-arrow">
         <ChevronLeftIcon sx={{ fontSize: 18 }} />
       </IconButton>
 
-      <Box
-        ref={trackRef}
-        sx={{
-          display: 'flex', gap: 1, flex: 1, minWidth: 0, overflowX: 'auto',
-          scrollbarWidth: 'none', msOverflowStyle: 'none',          // Firefox / old Edge
-          '&::-webkit-scrollbar': { display: 'none' },              // Chrome / Edge / Safari
-        }}
-      >
+      <div ref={trackRef} className="aw-track">
         {STEPS.map((s, i) => {
-          const isActive = i === active; const done = i < active;
+          // one state per tab, derived from the active index — never assigned by hand
+          const status = i === active ? 'active' : i < active ? 'done' : 'upcoming';
           return (
-            <Chip key={s.label} icon={s.icon} label={s.label} onClick={() => onSelect(i)}
-              sx={{
-                flexShrink: 0, height: 34, borderRadius: '17px', px: 0, fontSize: FS.chip, fontWeight: isActive ? 600 : 400,
-                bgcolor: isActive ? GREEN : done ? GREEN_SOFT : '#f0f1f1',
-                color: isActive ? '#fff' : done ? '#1b4d27' : '#444',
-                '& .MuiChip-icon': {
-                  color: 'inherit', ml: '14px', mr: 0,
-                  // the icons are <img> SVGs, so colour can't be inherited: turn them white on the green (active) tab
-                  filter: isActive ? 'brightness(0) invert(1)' : 'none',
-                },
-                '& .MuiChip-label': { pl: '10px', pr: '14px' },
-                '&:hover': { bgcolor: isActive ? GREEN : done ? '#b5e2be' : '#e6e7e7' },
-              }} />
+            <Chip
+              key={s.label}
+              icon={s.icon}
+              label={s.label}
+              onClick={() => onSelect(i)}
+              className="aw-step"
+              data-status={status}
+              aria-current={status === 'active' ? 'step' : undefined}
+            />
           );
         })}
-      </Box>
+      </div>
 
-      <IconButton aria-label="Next steps" disabled={!canRight} onClick={() => nudge(1)} sx={arrowSx}>
+      <IconButton aria-label="Next steps" disabled={!canRight} onClick={() => nudge(1)} className="aw-arrow">
         <ChevronRightIcon sx={{ fontSize: 18 }} />
       </IconButton>
-    </Stack>
+    </div>
   );
 }
 
 function InfoDot() {
-  return (
-    <Box component="span" sx={{ width: 16, height: 16, borderRadius: '50%', border: '1.5px solid currentColor',
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700 }}>i</Box>
-  );
+  return <span className="aw-info-dot">i</span>;
 }
+
+/* ---------- Styles ----------
+ * Structure:
+ *  1. LIGHT tokens  — the original light values, defined on the dialog (default).
+ *  2. DARK tokens   — only variables are overridden, and only when the dialog has
+ *                     data-aw-mode="dark". No other dark selectors exist.
+ *  3. Rules         — written once, read colours from the tokens. They never mention a theme.
+ * So light and dark cannot leak into each other: a rule has exactly one definition.
+ */
+const css = `
+/* dialog + backdrop */
+.MuiBackdrop-root.aw-backdrop{background-color:rgba(15,23,20,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.MuiPaper-root.aw-paper{width:840px !important;max-width:calc(100vw - 32px) !important;max-height:86vh;border-radius:14px}
+
+/* ===== 1. LIGHT tokens (default) ===== */
+.MuiPaper-root.aw-paper{
+  --aw-green:#14632c; --aw-green-dark:#0f4f23; --aw-green-soft:#c8ebcf; --aw-line:#2e7d32;
+
+  /* step chips */
+  --st-up-bg:#f0f1f1;   --st-up-fg:#444;      --st-up-hover:#e6e7e7;
+  --st-done-bg:#c8ebcf; --st-done-fg:#1b4d27; --st-done-hover:#b5e2be;
+  --st-act-bg:#14632c;  --st-act-fg:#fff;
+  --st-icon-up:none; --st-icon-done:none; --st-icon-act:brightness(0) invert(1);
+
+  /* arrows */
+  --aw-arrow-bg:#fff; --aw-arrow-border:#d9dde3; --aw-arrow-fg:#14632c; --aw-arrow-hover:#f1f7f2;
+  --aw-arrow-dis-bg:#f9fafb; --aw-arrow-dis-fg:#c3c8d0;
+
+  /* text + surfaces */
+  --aw-label:#3c3c3c; --aw-note:#6b6b6b; --aw-lead:#555; --aw-muted:#666; --aw-saved:#555;
+  --aw-field-bg:#fff; --aw-file-border:#c4c4c4;
+  --aw-divider:#e6e6e6; --aw-summary-border:#e3e3e3; --aw-th:#444;
+  --aw-drop-hover:#f3faf4;
+
+  /* alerts */
+  --aw-warn-bg:#ffe0b2; --aw-warn-fg:#7a4a00;
+  --aw-info-bg:#dbe8fb; --aw-info-fg:#1a4fa0;
+
+  /* status chips */
+  --aw-ok-bg:#e6f4ea;  --aw-ok-fg:#14632c;
+  --aw-warnchip-bg:#fff3e0; --aw-warnchip-fg:#b26a00;
+  --aw-bad-bg:#fdeaea; --aw-bad-fg:#c62828;
+
+  /* footer buttons */
+  --aw-primary-bg:#14632c; --aw-primary-hover:#0f4f23; --aw-primary-fg:#fff; --aw-primary-weight:400;
+  --aw-outline-fg:#222; --aw-outline-border:#d5d5d5; --aw-outline-bg:transparent;
+  --aw-back-fg:#14632c;
+  --aw-link-fg:#14632c;
+}
+
+/* ===== 2. DARK tokens (only when the dialog is in dark mode) ===== */
+.MuiPaper-root.aw-paper[data-aw-mode="dark"]{
+  --aw-green:#7fdc96; --aw-green-dark:#6bcf85; --aw-line:#7fdc96;
+
+  --st-up-bg:#19271f;   --st-up-fg:#e6e6e6; --st-up-hover:#243530;
+  --st-done-bg:#075b24; --st-done-fg:#fff;  --st-done-hover:#0a6d2b;
+  --st-act-bg:#7fdc96;  --st-act-fg:#0b2a14;
+  --st-icon-up:brightness(0) invert(1);
+  --st-icon-done:brightness(0) invert(1);
+  --st-icon-act:brightness(0);
+
+  --aw-arrow-bg:transparent; --aw-arrow-border:#3a4540; --aw-arrow-fg:#e6e6e6; --aw-arrow-hover:#1f2b27;
+  --aw-arrow-dis-bg:transparent; --aw-arrow-dis-fg:#5a6560;
+
+  --aw-label:#d5dbd8; --aw-note:#9aa5a0; --aw-lead:#b4bdb8; --aw-muted:#9aa5a0; --aw-saved:#b4bdb8;
+  --aw-field-bg:transparent; --aw-file-border:#3a4540;
+  --aw-divider:#2a3530; --aw-summary-border:#2a3530; --aw-th:#b4bdb8;
+  --aw-drop-hover:#14231b;
+
+  --aw-warn-bg:#3a2a10; --aw-warn-fg:#ffcc80;
+  --aw-info-bg:#14283f; --aw-info-fg:#90b8f0;
+
+  --aw-ok-bg:#123a1f;  --aw-ok-fg:#7fdc96;
+  --aw-warnchip-bg:#3a2a10; --aw-warnchip-fg:#ffb74d;
+  --aw-bad-bg:#3d1a1a; --aw-bad-fg:#ef9a9a;
+
+  --aw-primary-bg:#7fdc96; --aw-primary-hover:#6bcf85; --aw-primary-fg:#0b2a14; --aw-primary-weight:600;
+  --aw-outline-fg:#fff; --aw-outline-border:#3a4540; --aw-outline-bg:transparent;
+  --aw-back-fg:#7fdc96;
+  --aw-link-fg:#7fdc96;
+}
+
+/* ===== 3. RULES (theme-agnostic: they only read tokens) ===== */
+
+/* title */
+.aw-paper .aw-title{display:flex;align-items:center;justify-content:space-between;padding:24px 28px 12px}
+.aw-paper .aw-title-text{font-size:16px;font-weight:600;line-height:1.3}
+
+/* step tabs */
+.aw-paper .aw-tabs{display:flex;align-items:center;gap:6px;padding:0 24px 10px;flex:none}
+.aw-paper .aw-track{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+
+.aw-paper .aw-step{
+  flex:none;height:30px;border-radius:17px;font-size:13px;font-weight:400;
+  transition:background-color .2s ease,color .2s ease;
+}
+.aw-paper .aw-step .MuiChip-icon{color:inherit;margin:0 0 0 14px;transition:filter .2s ease}
+.aw-paper .aw-step .MuiChip-label{padding:0 10px}
+
+.aw-paper .aw-step[data-status="upcoming"]{background:var(--st-up-bg);color:var(--st-up-fg)}
+.aw-paper .aw-step[data-status="upcoming"]:hover{background:var(--st-up-hover)}
+.aw-paper .aw-step[data-status="upcoming"] .MuiChip-icon{filter:var(--st-icon-up)}
+
+.aw-paper .aw-step[data-status="done"]{background:var(--st-done-bg);color:var(--st-done-fg)}
+.aw-paper .aw-step[data-status="done"]:hover{background:var(--st-done-hover)}
+.aw-paper .aw-step[data-status="done"] .MuiChip-icon{filter:var(--st-icon-done)}
+
+.aw-paper .aw-step[data-status="active"]{background:var(--st-act-bg);color:var(--st-act-fg);font-weight:600}
+.aw-paper .aw-step[data-status="active"]:hover{background:var(--st-act-bg)}
+.aw-paper .aw-step[data-status="active"] .MuiChip-icon{filter:var(--st-icon-act)}
+
+/* arrows */
+.aw-paper .aw-arrow{flex:none;width:28px;height:28px;border:1px solid var(--aw-arrow-border);color:var(--aw-arrow-fg);background:var(--aw-arrow-bg)}
+.aw-paper .aw-arrow:hover{background:var(--aw-arrow-hover)}
+.aw-paper .aw-arrow.Mui-disabled{color:var(--aw-arrow-dis-fg);background:var(--aw-arrow-dis-bg)}
+
+/* body */
+.aw-paper .aw-content{padding:6px 28px 22px}
+.aw-paper .aw-error{margin-bottom:10px;font-size:13px}
+.aw-stack{display:flex;flex-direction:column;gap:18px}
+.aw-stack.aw-stack-tight{gap:6px;margin-top:12px}
+.aw-grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px}
+@media (max-width:600px){.aw-grid2{grid-template-columns:1fr}}
+
+.aw-paper .aw-label{font-size:13px;color:var(--aw-label);margin-bottom:6px}
+.aw-paper .aw-note{margin:0;color:var(--aw-note);font-size:12px;line-height:1.55}
+.aw-paper .aw-lead{margin:0;color:var(--aw-lead);font-size:13px}
+.aw-paper .aw-muted{color:var(--aw-muted)}
+
+/* inputs */
+.aw-paper .aw-input .MuiOutlinedInput-root{border-radius:8px;background:var(--aw-field-bg)}
+.aw-paper .aw-input .MuiOutlinedInput-root:not(.MuiInputBase-multiline) .MuiInputBase-input{font-size:13px;padding:10px 10px}
+.aw-paper .aw-input .MuiInputBase-multiline{padding:10px 12px}
+.aw-paper .aw-input .MuiInputBase-multiline .MuiInputBase-input{font-size:13px}
+.aw-menu .MuiMenuItem-root{font-size:13px}
+
+.aw-paper .aw-file{display:flex;flex-direction:column;justify-content:center;min-height:40px;padding:6px 12px;border:1px solid var(--aw-file-border);border-radius:8px;background:var(--aw-field-bg);font-size:13px}
+.aw-paper .aw-file-name{display:block;margin-top:4px;font-size:12px}
+
+.aw-paper .aw-check .MuiFormControlLabel-label{font-size:13px}
+.aw-paper .aw-check .MuiCheckbox-root.Mui-checked{color:var(--aw-green)}
+
+/* alerts */
+.aw-paper .aw-alert{background:var(--aw-warn-bg);color:var(--aw-warn-fg);border-radius:8px;font-size:13px;padding:2px 16px}
+.aw-paper .aw-alert .MuiAlert-icon{color:inherit}
+.aw-paper .aw-alert.aw-alert-info{background:var(--aw-info-bg);color:var(--aw-info-fg)}
+.aw-info-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+/* documents step */
+.aw-paper .aw-drop{border:2px dashed var(--aw-line);border-radius:10px;color:var(--aw-green);text-align:center;padding:16px;font-size:13px;cursor:pointer}
+.aw-paper .aw-drop:hover,.aw-paper .aw-drop:focus-visible{background:var(--aw-drop-hover);outline:none}
+.aw-paper .aw-th{font-size:11px;font-weight:600;color:var(--aw-th);border-bottom:1px solid var(--aw-divider);padding:6px 16px}
+.aw-paper .aw-td{font-size:13px;padding:6px 16px}
+.aw-paper .aw-td-strong{font-weight:600}
+.aw-paper .aw-td-muted{color:var(--aw-muted)}
+.aw-paper .aw-link-btn{color:var(--aw-link-fg);font-size:13px;text-transform:none;min-width:0}
+
+/* status chips (documents table + summary) */
+.aw-paper .aw-chip{height:22px;font-size:12px;font-weight:500}
+.aw-paper .aw-chip .MuiChip-icon{color:inherit;margin:0 -6px 0 8px}
+.aw-dot{display:block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.aw-paper .aw-chip.ok{background:var(--aw-ok-bg);color:var(--aw-ok-fg)}
+.aw-paper .aw-chip.warn{background:var(--aw-warnchip-bg);color:var(--aw-warnchip-fg)}
+.aw-paper .aw-chip.bad{background:var(--aw-bad-bg);color:var(--aw-bad-fg)}
+
+/* summary step */
+.aw-paper .aw-summary{border:1px solid var(--aw-summary-border);border-radius:10px;padding:14px}
+.aw-summary-title{font-weight:600;font-size:15px;margin-bottom:8px}
+.aw-summary-grid{display:grid;grid-template-columns:140px 1fr;row-gap:7px;font-size:13px;align-items:center}
+
+/* footer */
+.aw-paper .aw-actions{padding:16px 28px;border-top:1px solid var(--aw-divider);justify-content:space-between}
+.aw-paper .aw-saved{display:flex;align-items:center;gap:6px;color:var(--aw-saved);font-size:13px}
+.aw-actions-right{display:flex;align-items:center;gap:8px}
+.aw-paper .aw-btn{font-size:13px;text-transform:none;border-radius:8px;padding:4px 16px;min-height:34px;min-width:0;line-height:1.4}
+.aw-paper .aw-btn-back{color:var(--aw-back-fg);font-weight:500}
+.aw-paper .aw-btn-outline{color:var(--aw-outline-fg);border-color:var(--aw-outline-border);background:var(--aw-outline-bg)}
+.aw-paper .aw-btn-primary{background:var(--aw-primary-bg);color:var(--aw-primary-fg);font-weight:var(--aw-primary-weight)}
+.aw-paper .aw-btn-primary:hover{background:var(--aw-primary-hover)}
+
+/* force the native scrollbars off (beats global scrollbar styles); content still scrolls */
+.MuiPaper-root.aw-paper,
+.aw-paper .aw-content,
+.aw-paper .aw-track{scrollbar-width:none !important;-ms-overflow-style:none !important}
+.MuiPaper-root.aw-paper::-webkit-scrollbar,
+.aw-paper .aw-content::-webkit-scrollbar,
+.aw-paper .aw-track::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}
+`;

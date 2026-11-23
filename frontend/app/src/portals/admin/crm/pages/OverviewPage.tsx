@@ -145,67 +145,34 @@ const projects = [
 /**
  * Review links open the worker's profile on the Workers page (?worker=<id>).
  * IDs match the data in WorkersPage: Ivan Petrenko SM-1042, Marko Jovanović SM-0922, Anh Popa SM-1149.
+ *
+ * The alert icons are CSS-mask <span>s (not <img>) so their colour can be set exactly in dark theme:
+ * red rows -> #ffdad6, amber row -> #ffc46b (see the .sm-alert-icon rules in the <style> below).
  */
 const alerts: AlertItem[] = [
   {
-    icon: (
-      <img
-        src="/images/blocked.svg"
-        alt=""
-        aria-hidden="true"
-        width={18}
-        height={18}
-        style={{ display: "block" }}
-      />
-    ),
+    icon: <span className="sm-alert-icon sm-icon-blocked" aria-hidden="true" />,
     who: "Ivan Petrenko",
     text: "— Blocked: SP not verified for 03 Feb 2025 start (AutoParts Slovakia)",
     warn: false,
     to: workerLink("SM-1042"),
   },
   {
-    icon: (
-      <img
-        src="/images/trc.svg"
-        alt=""
-        aria-hidden="true"
-        width={18}
-        height={18}
-        style={{ display: "block" }}
-      />
-    ),
+    icon: <span className="sm-alert-icon sm-icon-trc" aria-hidden="true" />,
     who: "Marko Jovanović",
     text: "— TRC / Residence Card expired 3 days ago",
     warn: false,
     to: workerLink("SM-0922"),
   },
   {
-    icon: (
-      <img
-        src="/images/blocked.svg"
-        alt=""
-        aria-hidden="true"
-        width={18}
-        height={18}
-        style={{ display: "block" }}
-      />
-    ),
+    icon: <span className="sm-alert-icon sm-icon-blocked" aria-hidden="true" />,
     who: "Anh Popa",
     text: "— Blocked: SP not verified for 07 Sep 2026 start (Line 3 Assembly)",
     warn: false,
     to: workerLink("SM-1149"),
   },
   {
-    icon: (
-      <img
-        src="/images/records.svg"
-        alt=""
-        aria-hidden="true"
-        width={18}
-        height={18}
-        style={{ display: "block" }}
-      />
-    ),
+    icon: <span className="sm-alert-icon sm-icon-records" aria-hidden="true" />,
     who: "1",
     text: "worker(s) have daily records to review after later Social Insurance verification",
     warn: true,
@@ -615,7 +582,7 @@ export function OverviewContent(): React.JSX.Element {
         .sm-stat.is-clickable { transition: background-color 0.15s ease; }
         .sm-stat.is-clickable:hover { background-color: var(--hover-soft); }
         .sm-stat.is-clickable:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-        .sm-ch .sm-link { color: var(--green); font-weight: 500; text-decoration: none; }
+        .sm-ch .sm-link { color: #edf2ee; font-weight: 500; text-decoration: none; }
         .sm-ch .sm-link:hover { text-decoration: none; }
         .sm-alert .sm-link { color: var(--green); font-weight: 500; text-decoration: none; cursor: pointer; }
         .sm-alert .sm-link:hover { text-decoration: none; }
@@ -694,6 +661,44 @@ export function OverviewContent(): React.JSX.Element {
           min-height: 32px;
           border-radius: 8px;
         }
+ /* Add Worker icon: #08390f in dark theme only */
+html[data-theme="dark"] .sm-btn-primary img[src$="worker_add.svg"] {
+  filter: brightness(0) saturate(100%) invert(17%) sepia(65%) saturate(6327%)
+          hue-rotate(141deg) brightness(38%) contrast(94%);
+}
+/* Critical Alerts icon: #edf2ee in dark theme only */
+html[data-theme="dark"] img[src$="critical_alerts.svg"] {
+  filter: brightness(0) saturate(100%) invert(52%) sepia(0%) saturate(2047%)
+          hue-rotate(84deg) brightness(146%) contrast(172%);
+}
+
+/* ---- Critical Alerts row icons (CSS masks, so the colour is exact) ----
+   light theme: the original SVG files
+   dark theme : red rows -> #ffdad6, amber row -> #ffc46b */
+.sm-alert .sm-alert-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--icon) center / contain no-repeat;
+}
+.sm-alert .sm-icon-blocked { --icon: url(/images/blocked.svg); }
+.sm-alert .sm-icon-trc { --icon: url(/images/trc.svg); }
+.sm-alert .sm-icon-records { --icon: url(/images/records.svg); }
+
+html[data-theme="dark"] .sm-alert:not(.is-warn) .sm-alert-icon {
+  background: #ffdad6 !important;
+  -webkit-mask: var(--icon) center / contain no-repeat !important;
+  mask: var(--icon) center / contain no-repeat !important;
+  filter: none !important;
+}
+html[data-theme="dark"] .sm-alert.is-warn .sm-alert-icon {
+  background: #ffc46b !important;
+  -webkit-mask: var(--icon) center / contain no-repeat !important;
+  mask: var(--icon) center / contain no-repeat !important;
+  filter: none !important;
+}
+
       `}</style>
 
       <div className="sm-crumb">Home</div>

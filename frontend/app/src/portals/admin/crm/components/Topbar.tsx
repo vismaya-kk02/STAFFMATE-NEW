@@ -7,14 +7,7 @@ import {
   Sun,
   Bell,
   LogOut,
-  Clock,
-  BadgeCheck,
-  ClipboardCheck,
-  FileText,
-  CalendarClock,
-  BedDouble,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { useAuth } from "../../../../auth/useAuth";
 import { paths } from "../../../../routing/paths";
 import { mainNav, secondaryNav } from "./Sidebar";
@@ -29,19 +22,20 @@ interface NotificationItem {
   title: string;
   detail: string;
   tone: NotifTone;
-  icon: LucideIcon;
+  icon: string; // image path in /public/images, e.g. "/images/notif_overdue.svg"
   to: string; // route opened when the row is clicked
   read: boolean;
 }
 
 /* ---------- Data ---------- */
+// NOTE: rename the icon files to match the images you actually have in /public/images
 const initialNotifications: NotificationItem[] = [
-  { id: 1, count: 2, title: "Daily records overdue", detail: "Line 3 Assembly, CNC Machining Hall", tone: "danger", icon: Clock, to: "/admin/projects", read: false },
-  { id: 2, count: 1, title: "Deregistration documents to verify", detail: "Andriy Ionescu", tone: "warn", icon: BadgeCheck, to: "/admin/documents", read: false },
-  { id: 3, count: 2, title: "Social Insurance evidence to verify", detail: "Dmytro Kovalenko, Nikola Ionescu", tone: "warn", icon: ClipboardCheck, to: "/admin/documents", read: false },
-  { id: 4, count: 1, title: "Terminations missing documentation", detail: "Viorel Koval", tone: "danger", icon: FileText, to: "/admin/workers", read: false },
-  { id: 5, count: 1, title: "Expected departures reported by coordinators", detail: "Taras Georgiev", tone: "warn", icon: CalendarClock, to: "/admin/workers", read: false },
-  { id: 6, count: 1, title: "Daily records to review after late verification", detail: "Petar Marković", tone: "warn", icon: BedDouble, to: "/admin/projects", read: false },
+  { id: 1, count: 2, title: "Daily records overdue", detail: "Line 3 Assembly, CNC Machining Hall", tone: "danger", icon: "/images/overdue_records.svg", to: "/admin/projects", read: false },
+  { id: 2, count: 1, title: "Deregistration documents to verify", detail: "Andriy Ionescu", tone: "warn", icon: "/images/deregistration.svg", to: "/admin/documents", read: false },
+  { id: 3, count: 2, title: "Social Insurance evidence to verify", detail: "Dmytro Kovalenko, Nikola Ionescu", tone: "warn", icon: "/images/social_insurance.svg", to: "/admin/documents", read: false },
+  { id: 4, count: 1, title: "Terminations missing documentation", detail: "Viorel Koval", tone: "danger", icon: "/images/missing.svg", to: "/admin/workers", read: false },
+  { id: 5, count: 1, title: "Expected departures reported by coordinators", detail: "Taras Georgiev", tone: "warn", icon: "/images/departures.svg", to: "/admin/workers", read: false },
+  { id: 6, count: 1, title: "Daily records to review after late verification", detail: "Petar Marković", tone: "warn", icon: "/images/daily_records.svg", to: "/admin/projects", read: false },
 ];
 
 /* ---------- Components ---------- */
@@ -103,20 +97,19 @@ const NotificationBell: React.FC = () => {
           </header>
 
           <ul className="nb-list">
-            {items.map((n) => {
-              const Icon = n.icon;
-              return (
-                <li key={n.id}>
-                  <button type="button" className={`nb-item${n.read ? " is-read" : ""}`} onClick={() => openItem(n)}>
-                    <span className={`nb-icon ${n.tone}`}><Icon size={18} strokeWidth={1.7} /></span>
-                    <span className="nb-text">
-                      <span className="nb-title">{n.count} · {n.title}</span>
-                      <span className="nb-detail">{n.detail}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+            {items.map((n) => (
+              <li key={n.id}>
+                <button type="button" className={`nb-item${n.read ? " is-read" : ""}`} onClick={() => openItem(n)}>
+                  <span className={`nb-icon ${n.tone}`}>
+                    <img src={n.icon} alt="" aria-hidden="true" width={18} height={18} />
+                  </span>
+                  <span className="nb-text">
+                    <span className="nb-title">{n.count} · {n.title}</span>
+                    <span className="nb-detail">{n.detail}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
       )}
@@ -343,9 +336,9 @@ const css = `
 .sm-app .nb-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .sm-app .nb-dot{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--danger)}
 
-.sm-app .nb-panel{position:fixed;top:72px;right:12px;z-index:60;width:min(380px,calc(100vw - 24px));max-height:min(470px,calc(78vh - 78px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);color:var(--text)}
+.sm-app .nb-panel{position:fixed;top:72px;right:12px;z-index:60;width:min(360px,calc(100vw - 24px));max-height:min(470px,calc(78vh - 78px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);color:var(--text)}
 .sm-app .nb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
-.sm-app .nb-head h2{margin:0;font-size:clamp(18px,1.1vw + .2rem,21px);font-weight:700;color:var(--text)}
+.sm-app .nb-head h2{margin:0;font-size:18px;font-weight:600;color:var(--text)}
 .sm-app .nb-mark{padding:4px 0;font-size:var(--fs-sm);font-weight:600;color:var(--green)}
 .sm-app .nb-mark:hover:not(:disabled){text-decoration:underline}
 .sm-app .nb-mark:disabled{color:var(--muted);cursor:default;font-weight:500}
@@ -357,8 +350,7 @@ const css = `
 .sm-app .nb-item:hover{background:var(--hover-soft)}
 .sm-app .nb-item:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .sm-app .nb-icon{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
-.sm-app .nb-icon.danger{background:var(--danger-bg);color:var(--danger)}
-.sm-app .nb-icon.warn{background:var(--warn-bg);color:var(--warn-text)}
+.sm-app .nb-icon img{width:45px;height:45px;display:block;object-fit:contain}
 .sm-app .nb-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sm-app .nb-title{font-size:clamp(15px,.9vw + .2rem,17px);font-weight:600;line-height:1.3}
 .sm-app .nb-detail{font-size:var(--fs-sm);color:var(--muted)}
