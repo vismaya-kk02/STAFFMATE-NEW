@@ -191,6 +191,8 @@ export default function AdminWorkspace(): React.JSX.Element {
  *   --warn-text / --warn-bg   warnings     --hover / --hover-soft  hover fills
  *   --shadow, --overlay       popups
  *
+ * Top bar styles (search, bell, notifications, search modal, top bar avatar
+ * colours and its dark-theme overrides) now live in Topbar.tsx.
  * Sizing is fluid so the page looks the same at any browser zoom.
  */
 const css = `
@@ -228,7 +230,8 @@ const css = `
 .sm-app a{color:inherit;text-decoration:none}
 .sm-app button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 
-.sm-avatar{width:35px;height:35px;border-radius:50%;background:#bfe8b4;color:#1b4d22;font-weight:700;display:grid;place-items:center;font-size:14px;flex:none}
+/* shared avatar base (sidebar + top bar). Top bar colours are set in Topbar.tsx */
+.sm-avatar{width:35px;height:35px;border-radius:50%;background:#0b4b1b;color:#b9f1be;font-weight:700;display:grid;place-items:center;font-size:14px;flex:none}
 
 /* main */
 .sm-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -342,21 +345,20 @@ html[data-theme="dark"] .sm-app{
   --shadow:0 16px 40px rgba(0,0,0,.55); --overlay:rgba(0,0,0,.6);
 }
 
-/* Bars and panels that other pages may still hard-code as white */
+/* Bars and panels that other pages may still hard-code as white
+   (top bar + notification panel dark rules are in Topbar.tsx) */
 html[data-theme="dark"] .sm-app .sm-sidebar,
-html[data-theme="dark"] .sm-app .sm-topbar,
 html[data-theme="dark"] .sm-app .sm-footer{
   background:var(--card)!important;
   color:var(--text);
 }
-html[data-theme="dark"] .sm-app .sm-card,
-html[data-theme="dark"] .sm-app .nb-panel{
+html[data-theme="dark"] .sm-app .sm-card{
   background:var(--card)!important;
   color:var(--text);
   border-color:var(--line);
 }
 
-/* Form elements (search boxes keep their transparent inner input) */
+/* Form elements */
 html[data-theme="dark"] .sm-app input,
 html[data-theme="dark"] .sm-app select,
 html[data-theme="dark"] .sm-app textarea{
@@ -364,10 +366,7 @@ html[data-theme="dark"] .sm-app textarea{
   color:var(--text);
   border-color:var(--line);
 }
-html[data-theme="dark"] .sm-app .sm-search input,
-html[data-theme="dark"] .sm-app .sm-nav-search-head input{
-  background-color:transparent;
-}
+  
 html[data-theme="dark"] .sm-app input::placeholder,
 html[data-theme="dark"] .sm-app textarea::placeholder{
   color:var(--muted);

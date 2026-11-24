@@ -349,16 +349,7 @@ const ProjectsTable: React.FC = () => {
   return (
     <section className="sm-card sm-pad">
       <CardHead
-        icon={
-          <img
-            src="/images/projects.svg"
-            alt=""
-            aria-hidden="true"
-            width={16}
-            height={16}
-            style={{ display: "block" }}
-          />
-        }
+        icon={<span className="sm-ch-icon sm-chi-projects" aria-hidden="true" />}
         title="Projects & Assignments"
         link="View all"
         to="/admin/projects"
@@ -424,16 +415,7 @@ const AccommodationCard: React.FC = () => {
   return (
     <section className="sm-card sm-pad">
       <CardHead
-        icon={
-          <img
-            src="/images/accomodation.svg"
-            alt=""
-            aria-hidden="true"
-            width={16}
-            height={16}
-            style={{ display: "block" }}
-          />
-        }
+        icon={<span className="sm-ch-icon sm-chi-accommodation" aria-hidden="true" />}
         title="Accommodation"
         link="View all"
         to="/admin/accommodation"
@@ -451,7 +433,7 @@ const AccommodationCard: React.FC = () => {
           onClick={(e) => go(facilityLink(b.name), e.currentTarget)}
         >
           <div><strong>{b.name}</strong><small>{b.detail}</small></div>
-          <span className="sm-pill ok">{b.pct}</span>
+          <span className="sm-pill ok sm-bed-pill">{b.pct}</span>
         </button>
       ))}
     </section>
@@ -461,16 +443,7 @@ const AccommodationCard: React.FC = () => {
 const TasksCard: React.FC = () => (
   <section className="sm-card sm-pad">
     <CardHead
-      icon={
-        <img
-          src="/images/my_task.svg"
-          alt=""
-          aria-hidden="true"
-          width={16}
-          height={16}
-          style={{ display: "block" }}
-        />
-      }
+      icon={<span className="sm-ch-icon sm-chi-tasks" aria-hidden="true" />}
       title="My Tasks"
       link="View all"
       to="/admin/tasks"
@@ -489,16 +462,7 @@ const AnnouncementsCard: React.FC = () => {
   return (
     <section className="sm-card sm-pad">
       <CardHead
-        icon={
-          <img
-            src="/images/company_announcement.svg"
-            alt=""
-            aria-hidden="true"
-            width={16}
-            height={16}
-            style={{ display: "block" }}
-          />
-        }
+        icon={<span className="sm-ch-icon sm-chi-announcement" aria-hidden="true" />}
         title="Company Announcements"
       />
       {announcements.map((a) => (
@@ -579,6 +543,21 @@ export function OverviewContent(): React.JSX.Element {
       {/* All colours come from the theme variables in AdminWorkspace.tsx,
           so this page follows the light / dark theme automatically. */}
       <style>{`
+
+      /* Smaller percentage badges in Accommodation */
+.sm-bed-pill {
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  min-height: 26px;
+  border-radius: 20px;
+  gap: 6px;
+}
+
+.sm-bed-pill::before {
+  width: 7px;
+  height: 7px;
+}
         .sm-stat.is-clickable { transition: background-color 0.15s ease; }
         .sm-stat.is-clickable:hover { background-color: var(--hover-soft); }
         .sm-stat.is-clickable:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
@@ -698,6 +677,59 @@ html[data-theme="dark"] .sm-alert.is-warn .sm-alert-icon {
   mask: var(--icon) center / contain no-repeat !important;
   filter: none !important;
 }
+
+/* ---- Card header icons: Projects & Assignments, Accommodation, My Tasks, Company Announcements ----
+   light theme: the original SVG files
+   dark theme : exactly #e2e3db */
+.sm-ch .sm-ch-icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--icon) center / contain no-repeat;
+}
+.sm-ch .sm-chi-projects { --icon: url(/images/projects.svg); }
+.sm-ch .sm-chi-accommodation { --icon: url(/images/accomodation.svg); }
+.sm-ch .sm-chi-tasks { --icon: url(/images/my_task.svg); }
+.sm-ch .sm-chi-announcement { --icon: url(/images/company_announcement.svg); }
+
+html[data-theme="dark"] .sm-ch .sm-ch-icon {
+  background: #e2e3db !important;
+  -webkit-mask: var(--icon) center / contain no-repeat !important;
+  mask: var(--icon) center / contain no-repeat !important;
+  filter: none !important;
+  
+}
+  html[data-theme="dark"] .sm-title-row,
+html[data-theme="dark"] .sm-title-row:hover,
+html[data-theme="dark"] .sm-title-row:hover > *,
+html[data-theme="dark"] .sm-title-text,
+html[data-theme="dark"] .sm-title-text:hover,
+html[data-theme="light"] .sm-title-row,
+html[data-theme="light"] .sm-title-row:hover,
+html[data-theme="light"] .sm-title-text,
+html[data-theme="light"] .sm-title-text:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Add Worker button background */
+.sm-btn.sm-btn-primary.sm-add-worker-btn,
+html[data-theme="dark"] .sm-btn.sm-btn-primary.sm-add-worker-btn,
+html[data-theme="light"] .sm-btn.sm-btn-primary.sm-add-worker-btn {
+  background: #9dd5a0 !important;
+  background-color: #9dd5a0 !important;
+}
+
+/* Keep the same colour on hover (slightly darker) */
+.sm-btn.sm-btn-primary.sm-add-worker-btn:hover,
+html[data-theme="dark"] .sm-btn.sm-btn-primary.sm-add-worker-btn:hover,
+html[data-theme="light"] .sm-btn.sm-btn-primary.sm-add-worker-btn:hover {
+  background: #8cc890 !important;
+  background-color: #8cc890 !important;
+}
+ 
 
       `}</style>
 

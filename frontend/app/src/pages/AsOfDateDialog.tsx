@@ -47,7 +47,13 @@ export default function AsOfDateDialog({ open, onClose, value, onApply }: Props)
       fullWidth
       maxWidth={false}
       slotProps={{
-        paper: { sx: { width: 'min(680px, 92vw)', borderRadius: '16px' } },
+        paper: {
+  sx: {
+    width: 'min(680px, 92vw)',
+    borderRadius: '16px',
+    'html[data-theme="dark"] &': { border: '1px solid #26342b' },
+  },
+},
         backdrop: {
           sx: {
             backdropFilter: 'blur(6px)',
@@ -87,15 +93,19 @@ export default function AsOfDateDialog({ open, onClose, value, onApply }: Props)
 
         <Box sx={{ mt: 2 }}>
           <Button
-            variant="contained"
-            onClick={apply}
-            sx={{
-              fontSize: FS.btn, fontWeight: 600, textTransform: 'none', borderRadius: '8px',
-              px: 2.5, py: 0.75, bgcolor: GREEN, '&:hover': { bgcolor: '#0f4f23' },
-            }}
-          >
-            Apply
-          </Button>
+  variant="contained"
+  onClick={apply}
+  sx={{
+    fontSize: FS.btn, fontWeight: 600, textTransform: 'none', borderRadius: '8px',
+    px: 2.5, py: 0.75, bgcolor: GREEN, '&:hover': { bgcolor: '#0f4f23' },
+    'html[data-theme="dark"] &': {
+      bgcolor: '#79c995',
+      '&:hover': { bgcolor: '#6bbd89' },
+    },
+  }}
+>
+  Apply
+</Button>
         </Box>
       </DialogContent>
     </Dialog>

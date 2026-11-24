@@ -980,8 +980,34 @@ const css = `
 .fd-tabs,.fd-scroll,.am-panel .sm-table-wrap{scrollbar-width:none;-ms-overflow-style:none}
 .fd-tabs::-webkit-scrollbar,.fd-scroll::-webkit-scrollbar,.am-panel .sm-table-wrap::-webkit-scrollbar{display:none}
 
+/* ---- Facility detail: icon tile (same approach as the project detail icon) ---- */
+.fd-head .fd-icon{
+  width:56px;
+  height:56px;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+/* light mode: light-green tile, original SVG */
+html:not([data-theme="dark"]) .fd-head .fd-icon{
+  background:#cdefcb !important;
+}
+
+/* dark mode: #0b4b1b tile, icon painted #cdefcb through the SVG shape */
+html[data-theme="dark"] .fd-head .fd-icon{
+  background:#0b4b1b !important;
+}
+html[data-theme="dark"] .fd-head .fd-icon img{
+  background:#cdefcb !important;
+  -webkit-mask:url(/images/accommodation_page.svg) center / 56px 56px no-repeat !important;
+  mask:url(/images/accommodation_page.svg) center / 56px 56px no-repeat !important;
+  object-position:-9999px 0; /* pushes the real <img> out of view */
+  border-radius:0;
+}
+
 @media (max-width:720px){
   .fd-head{flex-wrap:wrap}
   .fd-kv-row{grid-template-columns:1fr;gap:2px}
 }
+  
 `;

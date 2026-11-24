@@ -424,7 +424,27 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
         }}>
         <DialogTitle className="aw-title">
           <span className="aw-title-text">{title}</span>
-          <IconButton size="small" onClick={handleClose} aria-label="Close"><CloseIcon fontSize="small" /></IconButton>
+          <IconButton
+  onClick={onClose}
+  aria-label="Close"
+  disableRipple
+  sx={{
+    width: 34,
+    height: 34,
+    borderRadius: '8px',
+    color: 'var(--text, #1c1c1a)',
+    backgroundColor: 'transparent',
+    transition: 'background-color .15s',
+    '&:hover': { backgroundColor: 'rgba(0,0,0,.06)' },
+    'html[data-theme="dark"] &': {
+      color: '#edf2ee',
+      backgroundColor: 'rgba(255,255,255,.08)',
+      '&:hover': { backgroundColor: 'rgba(255,255,255,.14)' },
+    },
+  }}
+>
+  <CloseIcon fontSize="small" />
+</IconButton>
         </DialogTitle>
 
         <StepTabs active={step} onSelect={setStep} />
@@ -586,6 +606,7 @@ const css = `
 
 /* ===== 2. DARK tokens (only when the dialog is in dark mode) ===== */
 .MuiPaper-root.aw-paper[data-aw-mode="dark"]{
+  border:1px solid #26342b;
   --aw-green:#7fdc96; --aw-green-dark:#6bcf85; --aw-line:#7fdc96;
 
   --st-up-bg:#19271f;   --st-up-fg:#e6e6e6; --st-up-hover:#243530;
@@ -721,4 +742,19 @@ const css = `
 .MuiPaper-root.aw-paper::-webkit-scrollbar,
 .aw-paper .aw-content::-webkit-scrollbar,
 .aw-paper .aw-track::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}
+.your-close-class{
+  display:grid;place-items:center;
+  width:34px;height:34px;border-radius:8px;
+  background:transparent;border:0;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.your-close-class:hover{background:rgba(0,0,0,.06)}
+html[data-theme="dark"] .your-close-class{
+  background:rgba(255,255,255,.08)!important;
+  color:var(--text,#edf2ee);
+}
+html[data-theme="dark"] .your-close-class:hover{
+  background:rgba(255,255,255,.14)!important;
+}
+  
 `;

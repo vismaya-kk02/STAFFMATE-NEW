@@ -312,8 +312,8 @@ export default function TopBar(): React.JSX.Element {
 
 /* ---------- Styles (top bar + notifications + search modal) ----------
  * Every colour comes from the theme variables defined in AdminWorkspace.tsx
- * (--card, --line, --text, --muted, --green, --hover ...), so light and dark
- * themes both work without separate overrides.
+ * (--card, --line, --text, --muted, --green, --hover ...).
+ * All top bar specific light + dark rules live here.
  */
 const css = `
 .sm-topbar{display:flex;align-items:center;gap:13px;padding:4px var(--pad-x);background:var(--card);border-bottom:1px solid var(--line);height:58px;flex:none;color:var(--text)}
@@ -323,6 +323,9 @@ const css = `
 .sm-search input::placeholder{color:var(--muted);opacity:1}
 .sm-search kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:2px 8px;background:var(--card);color:var(--muted);flex:none}
 .sm-topbar-actions{margin-left:auto;display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);color:var(--muted);flex:none}
+
+/* top bar avatar colours */
+.sm-app .sm-topbar .sm-avatar{background:#0b4b1b;color:#b9f1be}
 
 /* icon buttons: rounded box on hover */
 .sm-app .sm-icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--muted);transition:background .15s,color .15s}
@@ -386,5 +389,22 @@ html[data-theme="dark"] .sm-nav-result-icon img{filter:brightness(0) invert(1);o
 @media (max-width:600px){
   .sm-nav-overlay{padding:65px 12px 12px}
   .sm-nav-dialog{max-height:80vh}
+}
+
+/* =====================================================================
+   DARK THEME: top bar specific overrides (moved from AdminWorkspace.tsx)
+   ===================================================================== */
+html[data-theme="dark"] .sm-app .sm-topbar{
+  background:var(--card)!important;
+  color:var(--text);
+}
+html[data-theme="dark"] .sm-app .nb-panel{
+  background:var(--card)!important;
+  color:var(--text);
+  border-color:var(--line);
+}
+html[data-theme="dark"] .sm-app .sm-search input,
+html[data-theme="dark"] .sm-app .sm-nav-search-head input{
+  background-color:transparent;
 }
 `;

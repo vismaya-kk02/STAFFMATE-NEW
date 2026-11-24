@@ -1593,7 +1593,10 @@ function StatisticsTab({ exportRef, onOpenRecord, onOpenWorker }: {
 
       <div className="st-grid">
         <section className="sm-card st-panel">
-          <h3><BarChart3 size={16} strokeWidth={1.6} /> Worker-days by day</h3>
+          <h3>
+            <img src="/images/days_by_day.svg" alt="Worker-days chart" className="wd-icon" />
+            Worker-days by day
+          </h3>
           <div className={`st-chart${scaledBars.length > 10 ? " is-dense" : ""}`}>
             {scaledBars.map((b) => {
               const h = (v: number) => `${(v / maxTotal) * 100}%`;
@@ -2029,9 +2032,12 @@ const modalCss = `
 @media (prefers-reduced-motion:reduce){.ap-modal{animation:none}}
 .ap-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .ap-head h2{margin:0;font-size:19px;line-height:1.2;font-weight:600;color:var(--text,#1c1c1a)}
-.ap-close{display:grid;place-items:center;width:26px;height:26px;margin-right:5px;border-radius:6px;color:#6b6f73;background:transparent;border:0;cursor:pointer}
+.ap-close{display:grid;place-items:center;width:34px;height:34px;margin-right:0;border-radius:8px;color:#6b6f73;background:transparent;border:0;cursor:pointer;transition:background .15s,color .15s}
 .ap-close svg{width:20px;height:20px}
-.ap-close:hover{background:#f1f1ee;color:var(--text,#1c1c1a)}
+.ap-close:hover{background:rgba(0,0,0,.06);color:var(--text,#1c1c1a)}
+html[data-theme="dark"] .ap-close{background:rgba(255,255,255,.08)!important;color:var(--text,#edf2ee)}
+html[data-theme="dark"] .ap-close:hover{color:var(--text,#edf2ee)}
+
 .ap-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 15px}
 .ap-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ap-field label{font-size:13px;color:var(--text,#1c1c1a)}
@@ -2044,13 +2050,19 @@ const modalCss = `
 .ap-select select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer}
 .ap-select svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none;color:var(--text,#1c1c1a)}
 .ap-hint{margin:18px 0 14px;font-size:13px;color:var(--muted,#6b6b66)}
-.ap-save{height:38px;padding:0 16px;border-radius:6px;background:var(--green,#1a6b2f);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;border:none}
-.ap-save:hover{filter:brightness(1.08)}
-.ap-save:focus-visible,.ap-close:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:2px}
+.ap-save{height:38px;padding:0 16px;border-radius:6px;background:var(--green,#1a6b2f);color:#fff;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.ap-save:hover{filter:brightness(1.08); }
+html[data-theme="dark"] .ap-modal{border:1px solid #26342b}
+html[data-theme="dark"] .ap-save{background: #79c995!important;color:#08390f!important}
+html[data-theme="dark"] .ap-save:hover{background: #79c995!important }
 @media (max-width:640px){
   .ap-modal{padding:22px 18px}
   .ap-grid{grid-template-columns:1fr}
 }
+  /* white icons on the project detail action buttons in dark mode */
+
+
+  
 `;
 
 /* ---------- Add Requirement modal ---------- */
@@ -3110,6 +3122,19 @@ const css = `
 .pj-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:19px}
 .pj-tabs button{padding:10px 18px 12px;font-size:17px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .pj-tabs button.is-active{color:var(--green);font-weight:600;border-bottom-color:var(--green)}
+/* no background on the page heading row (Projects / Daily work status / Statistics) */
+.sm-title-row,
+.sm-title-row:hover,
+.sm-title-row > div,
+.sm-title-row > div:hover,
+.sm-title-row h1,
+.sm-title-row h1:hover,
+.sm-title-row .pj-desc,
+.sm-title-row .pj-desc:hover{background:transparent!important}
+
+/* and no hover background on the tab buttons */
+.pj-tabs button,
+.pj-tabs button:hover{background:transparent!important}
 .pj-stat{min-height:0;padding:16px 22px}
 .pj-stat .sm-stat-value{margin-top:6px}
 .pj-panel{padding:0 0 12px;margin-bottom:19px}
@@ -3553,7 +3578,45 @@ const css = `
 .st-proj-link:hover strong{color:var(--green,#1a6b2f)}
 .st-proj-link.is-current strong{color:var(--green,#1a6b2f)}
 .st-proj-link:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:3px;border-radius:4px}
+
+/* ---- Project detail: white icons on the action buttons in dark mode ---- */
+html[data-theme="dark"] .pd-actions .sm-btn img {
+  filter: brightness(0) invert(1) !important;
+}
+  /* ---- Daily work status: white "Factory holiday / shutdown" icon in dark mode ---- */
+html[data-theme="dark"] .dw-title-row .sm-btn img {
+  filter: brightness(0) invert(1) !important;
+}
+  /* ---- Statistics: light icons on card headings in dark mode ---- */
+html[data-theme="dark"] .st-panel h3 img {
+  filter: brightness(0) invert(1) !important;
+}
+  html[data-theme="dark"] .st-panel h3 img {
+  filter: brightness(0) invert(1) opacity(.7) !important;
+}
+  html[data-theme="dark"] .pd-head .pd-icon{
+  background:#0b4b1b !important;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+html[data-theme="dark"] .pd-head .pd-icon img{
+  /* hide the original image pixels, paint #b9f1be through the SVG shape */
+  background:#b9f1be !important;
+  -webkit-mask:url(/images/project.svg) center / 56px 56px no-repeat !important;
+  mask:url(/images/project.svg) center / 56px 56px no-repeat !important;
+  object-position:-9999px 0; /* pushes the real <img> out of view */
+  border-radius:0;
+}
+  /* ---- Project detail: light-green icon tile in light mode ---- */
+html:not([data-theme="dark"]) .pd-head .pd-icon{
+  background:#cdefcb !important;
+  border-radius:12px;
+  overflow:hidden;
+}
 `;
+
+
 
 /* ---------- Exported page: clicking a worker name opens the Workers page at the top ---------- */
 /** Resets the window and any scrolled container (the app shell may scroll inside <main>, not the window). */
