@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -1192,6 +1192,95 @@ function DidNotStartDialog({ worker, onClose, onConfirm }: {
   );
 }
 
+/* ---------- Upload document dialog (Documents tab) ---------- */
+function UploadDocumentDialog({ categories, defaultCategory, initialFiles, onClose, onUpload }: {
+  categories: string[];
+  defaultCategory: string;
+  initialFiles: File[];
+  onClose: () => void;
+  onUpload: (category: string, files: File[], issueIso: string, untilIso: string, noExpiry: boolean) => void;
+}): React.JSX.Element {
+  const [category, setCategory] = useState(defaultCategory);
+  const [files, setFiles] = useState<File[]>(initialFiles);
+  const [issue, setIssue] = useState("");
+  const [until, setUntil] = useState("");
+  const [noExpiry, setNoExpiry] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div className="ud-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="ud-modal" role="dialog" aria-modal="true" aria-labelledby="ud-title">
+        <div className="ud-head">
+          <h2 id="ud-title">Upload document</h2>
+          <button type="button" className="ud-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
+        </div>
+
+        <div className="ud-field">
+          <label htmlFor="ud-category">Category</label>
+          <span className="ud-select">
+            <select id="ud-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <ChevronDown size={18} />
+          </span>
+        </div>
+
+        <div className="ud-field">
+          <label htmlFor="ud-files">File(s)</label>
+          <input
+            id="ud-files"
+            type="file"
+            multiple
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+          />
+          {files.length > 0 && <small className="ud-picked">Selected: {files.map((f) => f.name).join(", ")}</small>}
+        </div>
+
+        <div className="ud-grid">
+          <div className="ud-field">
+            <label htmlFor="ud-issue">Issue Date</label>
+            <input id="ud-issue" type="date" value={issue} onChange={(e) => setIssue(e.target.value)} />
+          </div>
+          <div className="ud-field">
+            <label htmlFor="ud-until">Valid Until</label>
+            <input id="ud-until" type="date" value={until} disabled={noExpiry} onChange={(e) => setUntil(e.target.value)} />
+          </div>
+        </div>
+
+        <label className="ud-check">
+          <input
+            type="checkbox"
+            checked={noExpiry}
+            onChange={(e) => { setNoExpiry(e.target.checked); if (e.target.checked) setUntil(""); }}
+          />
+          <span>No expiry</span>
+        </label>
+
+        <button
+          type="button"
+          className="ud-submit"
+          disabled={files.length === 0}
+          onClick={() => onUpload(category, files, issue, until, noExpiry)}
+        >
+          Upload
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /* ---------- Tasks & Notes (worker profile tab) ---------- */
 type TaskStatus = "Open" | "In Progress" | "Done";
 interface TaskComment { author: string; text: string }
@@ -1324,7 +1413,8 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
 
   const [tab, setTab] = useState<DetailTab>("Personal");
   const [docs, setDocs] = useState<DocItem[]>(d.docs);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploadOpen, setUploadOpen] = useState(false); // "Upload document" dialog
+  const [droppedFiles, setDroppedFiles] = useState<File[]>([]); // files dragged onto the drop zone
   const [termOpen, setTermOpen] = useState(startWithTermination && !worker.terminating);
   const [termNote, setTermNote] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -1433,15 +1523,19 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
   const subtitle = [d.role, d.nationality].filter((v) => !!v).join(" · ");
   const verifiedCount = docs.filter((x) => x.files.length > 0 && x.verified).length;
 
-  // Dropped / picked files fill the first categories that are still missing (pending verification).
-  const addFiles = (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const picked = Array.from(files);
-    setDocs((list) => list.map((item) => {
-      if (item.files.length > 0 || picked.length === 0) return item;
-      const f = picked.shift()!;
-      return { ...item, files: [f.name], verified: false };
-    }));
+  // The "Upload document" dialog assigns the chosen files to one category (pending verification).
+  // Issue date is collected in the dialog but not stored (DocItem has no field for it).
+  const uploadDocument = (category: string, files: File[], _issue: string, untilIso: string, noExpiry: boolean) => {
+    setDocs((list) => list.map((item) =>
+      item.category !== category ? item : {
+        ...item,
+        files: files.map((f) => f.name),
+        verified: false,
+        expiry: noExpiry ? "No expiry" : untilIso ? `Valid until ${isoToDisp(untilIso)}` : item.expiry,
+      },
+    ));
+    setUploadOpen(false);
+    setDroppedFiles([]);
   };
 
   const kv = (rows: [string, React.ReactNode][]) => (
@@ -1768,15 +1862,19 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
             className="wd-drop"
             role="button"
             tabIndex={0}
-            onClick={() => fileRef.current?.click()}
-            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
+            onClick={() => { setDroppedFiles([]); setUploadOpen(true); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") { setDroppedFiles([]); setUploadOpen(true); }
+            }}
             onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDroppedFiles(Array.from(e.dataTransfer.files));
+              setUploadOpen(true);
+            }}
           >
             <CloudUpload size={20} strokeWidth={1.5} />
             <span>Drag files here or click to upload — PDF, JPG, PNG. Assign a category to each file.</span>
-            <input ref={fileRef} type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png"
-              onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
           </div>
           <div className="wd-docs">
             {docs.map((x) => {
@@ -1996,6 +2094,16 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
           onClose={() => setOpenTaskId(null)}
           onStatus={(status) => patchTask(openTask.id, (t) => ({ ...t, status }))}
           onComment={(text) => patchTask(openTask.id, (t) => ({ ...t, comments: [...t.comments, { author: CURRENT_USER, text }] }))}
+        />
+      )}
+
+      {uploadOpen && (
+        <UploadDocumentDialog
+          categories={docs.map((x) => x.category)}
+          defaultCategory={(docs.find((x) => x.files.length === 0) ?? docs[0]).category}
+          initialFiles={droppedFiles}
+          onClose={() => { setUploadOpen(false); setDroppedFiles([]); }}
+          onUpload={uploadDocument}
         />
       )}
 
@@ -2641,7 +2749,7 @@ html[data-theme="dark"] .tm-close:hover{background:rgba(255,255,255,.16)!importa
 .ci-select svg{position:absolute;right:12px;top:11px;color:#68736c;pointer-events:none}
 .ci-date{width:356px;max-width:100%;margin-top:18px}
 .ci-note{margin:20px 0 16px;color:#68736c;font-size:13px;line-height:1.55}
-.ci-submit{height:40px;padding:0 18px;border:0;border-radius:10px;background:#167538;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
+.ci-submit{height:36px;padding:0 18px;border:0;border-radius:10px;background:#167538;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
 .ci-submit:hover{background:#125f2d}
 .ci-submit:disabled{opacity:.5;cursor:not-allowed}
 .ci-modal::-webkit-scrollbar{width:10px}
@@ -2820,5 +2928,87 @@ html[data-theme="dark"] .am-modal .am-save:hover{background:#8cc890!important}
 @media (max-width:560px){
   .am-modal{padding:18px 16px}
   .am-form-grid{grid-template-columns:1fr}
+}
+
+/* ---- Upload document modal (sized from the design screenshot) ---- */
+.ud-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,38,32,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ud-modal{width:680px;max-width:100%;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;padding:26px;background:var(--card,#fff);color:var(--text,#202820);font-family:inherit;border:1px solid var(--line,#e4e2dc);border-radius:19px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+
+/* header */
+.ud-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:28px;margin-bottom:22px}
+.ud-head h2{margin:0;font-size:18px;line-height:1.3;font-weight:600;color:var(--text,#202820)}
+.ud-close{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#68736c;cursor:pointer;transition:background .15s,color .15s}
+.ud-close svg{stroke-width:1.8}
+.ud-close:hover{background:rgba(0,0,0,.06);color:var(--text,#202820)}
+.ud-close:focus-visible{outline:2px solid var(--green,#167538);outline-offset:2px}
+
+/* fields */
+.ud-field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:14px}
+.ud-field label{font-size:14px;line-height:18px;font-weight:500;color:var(--muted,#626c65)}
+.ud-field input,.ud-select select{width:100%;box-sizing:border-box;height:35px;padding:0 13px;border:1px solid var(--line,#d5dcd5);border-radius:8px;background:var(--card,#fff);color:var(--text,#252b26);font:inherit;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.ud-field input[type=file]{padding:0 12px;cursor:pointer}
+.ud-field input:focus,.ud-select select:focus{border-color:var(--green,#278348);box-shadow:0 0 0 3px rgba(39,131,72,.12)}
+.ud-field input:disabled{opacity:.5;cursor:not-allowed}
+.ud-select{position:relative;display:block}
+.ud-select select{height:33px;font-weight:500;appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer}
+.ud-select svg{position:absolute;right:12px;top:8px;width:17px;height:17px;color:var(--text,#252b26);pointer-events:none}
+.ud-picked{font-size:12.5px;line-height:1.4;color:var(--muted,#68736c);word-break:break-all}
+
+/* issue date / valid until */
+.ud-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+.ud-grid .ud-field{margin-bottom:0}
+
+/* no expiry */
+.ud-check{display:inline-flex;align-items:center;gap:12px;margin:22px 0 0 4px;font-size:15px;line-height:20px;color:var(--text,#303832);cursor:pointer}
+.ud-check input{width:16px;height:16px;margin:0;accent-color:#166534;cursor:pointer}
+
+/* upload button */
+.ud-submit{display:block;margin-top:22px;height:35px;padding:0 14px;border:0;border-radius:7px;background:#167538;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
+
+
+.ud-modal::-webkit-scrollbar{width:10px}
+.ud-modal::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+.ud-modal::-webkit-scrollbar-thumb{background:var(--line,#d5dcd5);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+@media(max-width:650px){.ud-modal{padding:20px}.ud-grid{grid-template-columns:1fr;gap:14px}}
+
+/* Upload document modal: dark theme */
+html[data-theme="dark"] .ud-overlay{background:rgba(0,0,0,.55)}
+html[data-theme="dark"] .ud-modal{background:var(--card)!important;border:1px solid #26342b!important;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+html[data-theme="dark"] .ud-head h2{color:#f2f5f3}
+html[data-theme="dark"] .ud-close{background:transparent!important;color:#c4cec8!important}
+html[data-theme="dark"] .ud-close:hover{background:rgba(255,255,255,.12)!important;color:#fff!important}
+html[data-theme="dark"] .ud-field label{color:#c4cec8}
+html[data-theme="dark"] .ud-field input,
+html[data-theme="dark"] .ud-select select{background:var(--surface-2)!important;color:#f2f5f3!important;border-color:var(--line)!important;color-scheme:dark}
+html[data-theme="dark"] .ud-field input:focus,
+html[data-theme="dark"] .ud-select select:focus{border-color:#9dd5a0!important;box-shadow:0 0 0 3px rgba(157,213,160,.18)}
+html[data-theme="dark"] .ud-select select option{background:var(--card);color:#f2f5f3}
+html[data-theme="dark"] .ud-select svg{color:#f2f5f3}
+html[data-theme="dark"] .ud-picked{color:#9aa8a0}
+html[data-theme="dark"] .ud-check{color:#f2f5f3}
+html[data-theme="dark"] .ud-check input{accent-color:#9dd5a0}
+html[data-theme="dark"] .ud-submit{background:#9dd5a0!important;color:#08390f!important}
+html[data-theme="dark"] .ud-submit:hover:{background:#8cc890!important}
+/* Workers page: remove hover background from the title area */
+.wk-enter .sm-title-row,
+.wk-enter .sm-title-row:hover,
+.wk-enter .sm-title-row:focus,
+.wk-enter .sm-title-row:focus-within,
+.wk-enter .sm-title-row > div,
+.wk-enter .sm-title-row > div:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep the Workers heading and description transparent on hover */
+.wk-enter .sm-title-row h1,
+.wk-enter .sm-title-row h1:hover,
+.wk-enter .sm-title-row p,
+.wk-enter .sm-title-row p:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 `;

@@ -68,7 +68,7 @@ const SideLink: React.FC<{ item: NavItem }> = ({ item }) => {
       {item.icon}
       <span className="sm-nav-label">{item.label}</span>
       {item.badge !== undefined && <span className="sm-badge">{item.badge}</span>}
-    </>
+    </> 
   );
   return item.to ? (
     <RouterLink
@@ -122,7 +122,14 @@ const css = `
 .sm-nav-item{display:flex;align-items:center;gap:12px;padding:0 14px;height:clamp(38px,3.6vh + 14px,43px);border-radius:8px;font-size:var(--fs-base);margin-bottom:2px}
 .sm-nav-item svg{flex:none}
 .sm-nav-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sm-nav-item.is-active{background:var(--green-soft);color:var(--green);font-weight:600}
+.sm-nav-item.is-active{background:var(--green-soft);color: #146c2e;font-weight:600}
+/* Dark mode: active sidebar navigation item */
+html[data-theme="dark"] .sm-nav-item.is-active {
+  background: var(--green-soft) !important;
+  color: #9dd5a0 !important;
+  font-weight: 600;
+}
+  
 .sm-badge{margin-left:auto;flex:none;background:var(--danger-bg);color:var(--danger);font-weight:700;font-size:13px;padding:2px 9px;border-radius:999px}
 .sm-app .sm-divider{border:0;border-top:1px solid var(--line);margin:14px 5px 12px}
 .sm-user{display:flex;align-items:center;gap:11px;padding:13px 14px;border-top:1px solid var(--line)}

@@ -3614,6 +3614,17 @@ html:not([data-theme="dark"]) .pd-head .pd-icon{
   border-radius:12px;
   overflow:hidden;
 }
+/* Dark theme: no hover background behind the page heading + description */
+html[data-theme="dark"] .sm-app .sm-title-row,
+html[data-theme="dark"] .sm-app .sm-title-row:hover,
+html[data-theme="dark"] .sm-app .sm-title-row > div,
+html[data-theme="dark"] .sm-app .sm-title-row > div:hover,
+html[data-theme="dark"] .sm-app .sm-title-row h1:hover,
+html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
+background:transparent !important;
+background-color:transparent !important;
+box-shadow:none !important;
+}
 `;
 
 

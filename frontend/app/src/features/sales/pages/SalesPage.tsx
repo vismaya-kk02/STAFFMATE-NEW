@@ -1057,6 +1057,17 @@ const css = `
 .sl-table .sl-next .sl-link-btn:hover{
 background: #dee4de !important;
 }
+/* Dark mode */
+html[data-theme="dark"] .sl-table .sl-next .sl-link-btn {
+  color: #79c995 !important;
+  background: transparent;
+  border: none !important;
+}
+
+html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
+  background: #2d3b32 !important;
+  color: #86efac !important;
+}
 /* ---------- Modal Overlay ---------- */
 
 .sl-modal-overlay {
@@ -1162,7 +1173,7 @@ background: #dee4de !important;
   color: #202722;
 }
 
-/* Close Button */
+/* Close Button (background + hover) */
 
 .sl-modal-close {
   display: flex;
@@ -1170,20 +1181,28 @@ background: #dee4de !important;
   justify-content: center;
 
   flex-shrink: 0;
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
 
   padding: 0;
   border: none;
+  border-radius: 8px;
 
-  background: transparent;
+  background: rgba(0, 0, 0, 0.06);
   color: #68736c;
 
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .sl-modal-close:hover {
+  background: rgba(0, 0, 0, 0.12);
   color: #202722;
+}
+
+.sl-modal-close:focus-visible {
+  outline: 2px solid #166534;
+  outline-offset: 2px;
 }
 
 /* ---------- Form Grid ---------- */
@@ -1488,6 +1507,126 @@ background: #dee4de !important;
   .sl-field.full-width {
     grid-column: auto;
   }
+}
+
+/* ---------- Dark theme: modals, close button and green buttons ---------- */
+
+html[data-theme="dark"] .sl-modal-overlay {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-theme="dark"] .sl-modal,
+html[data-theme="dark"] .sl-modal:hover,
+html[data-theme="dark"] .sl-details-modal,
+html[data-theme="dark"] .sl-details-modal:hover {
+  background: #0f1a14 !important;
+  border: 1px solid #2b382f;
+  color: #f2f5f3;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+/* Wrappers must never pick up the app's global modal/row/box backgrounds */
+html[data-theme="dark"] .sl-modal-header,
+html[data-theme="dark"] .sl-details-header,
+html[data-theme="dark"] .sl-modal-actions,
+html[data-theme="dark"] .sl-details-actions,
+html[data-theme="dark"] .sl-details-list,
+html[data-theme="dark"] .sl-details-row,
+html[data-theme="dark"] .sl-details-row:hover,
+html[data-theme="dark"] .sl-form-grid,
+html[data-theme="dark"] .sl-notes-section {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Titles + text */
+html[data-theme="dark"] .sl-modal-header h2,
+html[data-theme="dark"] .sl-details-header h2 {
+  color: #f2f5f3;
+}
+html[data-theme="dark"] .sl-field label,
+html[data-theme="dark"] .sl-notes-section label,
+html[data-theme="dark"] .sl-details-row span,
+html[data-theme="dark"] .sl-hint {
+  color: #c4cec8;
+}
+html[data-theme="dark"] .sl-field label span,
+html[data-theme="dark"] .sl-details-row strong {
+  color: #f2f5f3;
+}
+
+/* Inputs */
+html[data-theme="dark"] .sl-field input,
+html[data-theme="dark"] .sl-field select,
+html[data-theme="dark"] .sl-notes-section textarea {
+  background: #0f1a14;
+  border: 1px solid #2b382f;
+  color: #f2f5f3;
+}
+html[data-theme="dark"] .sl-field input::placeholder,
+html[data-theme="dark"] .sl-notes-section textarea::placeholder {
+  color: #7d8a82;
+}
+html[data-theme="dark"] .sl-field input:focus,
+html[data-theme="dark"] .sl-field select:focus,
+html[data-theme="dark"] .sl-notes-section textarea:focus {
+  border-color: #9dd5a0;
+  box-shadow: 0 0 0 3px rgba(157, 213, 160, 0.18);
+}
+html[data-theme="dark"] .sl-field select option {
+  background: #0f1a14;
+  color: #f2f5f3;
+}
+
+/* Close button: background + hover */
+html[data-theme="dark"] .sl-modal-close {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f2f5f3;
+}
+html[data-theme="dark"] .sl-modal-close:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff;
+}
+html[data-theme="dark"] .sl-modal-close:focus-visible {
+  outline: 2px solid #9dd5a0;
+  outline-offset: 2px;
+}
+
+/* Green buttons: light green with dark text (matches the screenshot) */
+html[data-theme="dark"] .sl-modal .sl-modal-actions button.sl-save-btn,
+html[data-theme="dark"] .sl-details-modal .sl-details-actions button.sl-save-notes-btn {
+  background: #9dd5a0 !important;
+  color: #08390f !important;
+  border: none !important;
+}
+html[data-theme="dark"] .sl-modal .sl-modal-actions button.sl-save-btn:hover,
+html[data-theme="dark"] .sl-details-modal .sl-details-actions button.sl-save-notes-btn:hover {
+  background: #8cc890 !important;
+}
+html[data-theme="dark"] .sl-modal .sl-modal-actions button.sl-save-btn:active,
+html[data-theme="dark"] .sl-details-modal .sl-details-actions button.sl-save-notes-btn:active {
+  background: #7bb97f !important;
+}
+
+/* Slim rounded scrollbar inside the modals */
+html[data-theme="dark"] .sl-modal::-webkit-scrollbar,
+html[data-theme="dark"] .sl-details-modal::-webkit-scrollbar {
+  width: 10px;
+}
+html[data-theme="dark"] .sl-modal::-webkit-scrollbar-track,
+html[data-theme="dark"] .sl-details-modal::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 14px 0;
+}
+html[data-theme="dark"] .sl-modal::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .sl-details-modal::-webkit-scrollbar-thumb {
+  background: #2b382f;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 `;

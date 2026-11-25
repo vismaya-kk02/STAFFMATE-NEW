@@ -1293,10 +1293,7 @@ const css = `
   color: var(--muted);
 }
 
-/* Grey hover */
-.tk-row:hover {
-  background: var(--hover-soft);
-}
+
 
 .tk-row:focus-visible {
   outline: 2px solid var(--green);
@@ -1390,21 +1387,35 @@ const css = `
   border-bottom: 0;
 }
 
-/* Full row hover */
 
-.tk-announcement-table tbody tr {
-  transition: background 0.2s ease;
-}
-
-.tk-announcement-table tbody tr:hover td {
-  background: var(--hover-soft);
-}
 
 .tk-announcement-table .tk-announcement-title {
   font-size: 14.5px;
   font-weight: 600;
   color: var(--text);
   min-width: 300px;
+}
+  .tk-comment-box input,
+.tk-comment-box input:hover,
+.tk-comment-box input:focus,
+.tk-comment-box input:-webkit-autofill {
+  background: transparent !important;
+  box-shadow: none;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+}
+  /* Task details modal: no hover change on the close button */
+.tk-task-details-modal .tk-modal-close:hover {
+  background: transparent;
+}
+html[data-theme="dark"] .tk-task-details-modal .tk-modal-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+  .tk-task-details-modal .tk-comment-box input,
+.tk-task-details-modal .tk-comment-box input:hover,
+.tk-task-details-modal .tk-comment-box input:focus,
+.tk-task-details-modal .tk-status-select select:hover {
+  background: transparent;
+  box-shadow: none;
 }
 
 .tk-announcement-title-btn {
@@ -1590,6 +1601,13 @@ const css = `
   margin-bottom: 27px;
 }
 
+/* Bigger close button on the New Announcement modal */
+.tk-announcement-modal .tk-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
 .tk-announcement-form {
   display: flex;
   flex-direction: column;
@@ -1700,8 +1718,8 @@ const css = `
 }
 
 .tk-task-modal .tk-modal-close {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
 }
 
 .tk-task-modal .tk-form-grid {
@@ -1742,7 +1760,8 @@ const css = `
   height: 32px;
   padding: 0 14px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight:600;
 }
 
 /* Announcement details modal (compact) */
@@ -1754,13 +1773,13 @@ const css = `
 }
 
 .tk-details-modal .tk-modal-close {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
 }
 
 .tk-details-modal .tk-modal-close svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .tk-details-header {
@@ -1835,13 +1854,13 @@ const css = `
 }
 
 .tk-task-details-modal .tk-modal-close {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
 }
 
 .tk-task-details-modal .tk-modal-close svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .tk-task-details-modal .tk-details-info {
@@ -2040,6 +2059,170 @@ const css = `
     grid-template-columns: 95px 1fr;
     font-size: 12.5px;
   }
+}
+  /* ---- Tasks modals: dark card design (matches screenshot) ---- */
+html[data-theme="dark"] .tk-modal-overlay{
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+
+html[data-theme="dark"] .tk-modal{
+  background:#0f1a14;
+  border:1px solid #2b382f;
+  color:#f2f5f3;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  color-scheme:dark; /* light date-picker icon */
+}
+
+/* Titles */
+html[data-theme="dark"] .tk-modal-header h2,
+html[data-theme="dark"] .tk-details-header h2{color:#f2f5f3}
+
+/* Close button */
+html[data-theme="dark"] .tk-modal-close{
+  background:rgba(255,255,255,.08);
+  color:#f2f5f3;
+  border-radius:8px;
+  transition:background-color .15s ease;
+}
+html[data-theme="dark"] .tk-modal-close:hover{
+  background:rgba(255,255,255,.15);
+  color:#fff;
+}
+html[data-theme="dark"] .tk-modal-close:focus-visible{
+  outline:2px solid #9dd5a0;
+  outline-offset:2px;
+}
+
+/* New Task / New Announcement form */
+html[data-theme="dark"] .tk-field label{color:#c4cec8}
+html[data-theme="dark"] .tk-field label span{color:#f2f5f3}
+html[data-theme="dark"] .tk-field input,
+html[data-theme="dark"] .tk-field select,
+html[data-theme="dark"] .tk-field textarea{
+  background:#0f1a14;
+  border:1px solid #2b382f;
+  color:#f2f5f3;
+}
+html[data-theme="dark"] .tk-field input::placeholder,
+html[data-theme="dark"] .tk-field textarea::placeholder{color:#7d8a82}
+html[data-theme="dark"] .tk-field input:focus,
+html[data-theme="dark"] .tk-field select:focus,
+html[data-theme="dark"] .tk-field textarea:focus{
+  border-color:#9dd5a0;
+  box-shadow:0 0 0 3px rgba(157,213,160,.18);
+}
+html[data-theme="dark"] .tk-field select option{background:#0f1a14;color:#f2f5f3}
+html[data-theme="dark"] .tk-checkbox-field{color:#f2f5f3}
+html[data-theme="dark"] .tk-checkbox-field input{accent-color:#9dd5a0}
+
+/* Details modals (task + announcement) */
+html[data-theme="dark"] .tk-details-row span{color:#c4cec8}
+html[data-theme="dark"] .tk-details-row strong{color:#f2f5f3}
+html[data-theme="dark"] .tk-details-body{
+  background:#131f18;
+  border:1px solid #2b382f;
+  color:#f2f5f3;
+  box-shadow:none;
+}
+
+/* Status select */
+html[data-theme="dark"] .tk-status-block label{color:#c4cec8}
+html[data-theme="dark"] .tk-status-select select{
+  background:#0f1a14;
+  border:1px solid #2b382f;
+  color:#f2f5f3;
+}
+html[data-theme="dark"] .tk-status-select select:focus{
+  border-color:#9dd5a0;
+  box-shadow:0 0 0 3px rgba(157,213,160,.18);
+}
+html[data-theme="dark"] .tk-status-select select option{background:#0f1a14;color:#f2f5f3}
+html[data-theme="dark"] .tk-status-select svg{color:#f2f5f3}
+
+/* Comments */
+html[data-theme="dark"] .tk-comments-title{color:#f2f5f3}
+html[data-theme="dark"] .tk-comment strong{color:#f2f5f3}
+html[data-theme="dark"] .tk-comment p{color:#c4cec8}
+html[data-theme="dark"] .tk-comment-box{
+  background:#0f1a14;
+  border:1px solid #2b382f;
+}
+html[data-theme="dark"] .tk-comment-box:focus-within{border-color:#9dd5a0}
+html[data-theme="dark"] .tk-comment-box input{color:#f2f5f3}
+html[data-theme="dark"] .tk-comment-box input::placeholder{color:#7d8a82}
+html[data-theme="dark"] .tk-comment-box button{color:#9dd5a0}
+html[data-theme="dark"] .tk-comment-box button:hover{color:#b7e4b9}
+
+/* Create / Publish button: light green with dark text */
+html[data-theme="dark"] .tk-modal .tk-modal-actions button.tk-create-btn{
+  background:#9dd5a0 !important;
+  color:#08390f !important;
+  border:none !important;
+}
+html[data-theme="dark"] .tk-modal .tk-modal-actions button.tk-create-btn:hover{
+  background:#8cc890 !important;
+}
+html[data-theme="dark"] .tk-modal .tk-modal-actions button.tk-create-btn:active{
+  background:#7bb97f !important;
+}
+
+/* Slim rounded scrollbar inside the modals */
+html[data-theme="dark"] .tk-modal::-webkit-scrollbar{width:10px}
+html[data-theme="dark"] .tk-modal::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+html[data-theme="dark"] .tk-modal::-webkit-scrollbar-thumb{
+  background:#2b382f;
+  border-radius:999px;
+  border:2px solid transparent;
+  background-clip:padding-box;
+}
+
+/* ---- Kill global wildcard hover/background rules inside the Tasks modals ---- */
+/* The app's global dark-theme rules match any class containing "modal", "row",
+   "task", "box" etc., so they leak onto these modals. These overrides win. */
+
+/* The card itself: fixed background, no hover change */
+html[data-theme="dark"] .tk-modal,
+html[data-theme="dark"] .tk-modal:hover,
+html[data-theme="dark"] .tk-modal:focus-within {
+  background: #0f1a14 !important;
+}
+
+/* Inner wrappers whose class names accidentally match modal/row/task/box */
+html[data-theme="dark"] .tk-modal-header,
+html[data-theme="dark"] .tk-modal-header:hover,
+html[data-theme="dark"] .tk-details-header,
+html[data-theme="dark"] .tk-details-header:hover,
+html[data-theme="dark"] .tk-modal-actions,
+html[data-theme="dark"] .tk-modal-actions:hover,
+html[data-theme="dark"] .tk-details-info,
+html[data-theme="dark"] .tk-details-row,
+html[data-theme="dark"] .tk-details-row:hover,
+html[data-theme="dark"] .tk-form-grid,
+html[data-theme="dark"] .tk-comments,
+html[data-theme="dark"] .tk-comment,
+html[data-theme="dark"] .tk-comment:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Elements that should keep their own dark fill */
+html[data-theme="dark"] .tk-comment-box,
+html[data-theme="dark"] .tk-comment-box:hover {
+  background: #0f1a14 !important;
+}
+html[data-theme="dark"] .tk-details-body,
+html[data-theme="dark"] .tk-details-body:hover {
+  background: #131f18 !important;
+}
+
+/* Close button: only it gets a hover highlight */
+html[data-theme="dark"] .tk-modal-close {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .tk-modal-close:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
 }
 
 `;

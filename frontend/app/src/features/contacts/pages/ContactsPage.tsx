@@ -772,7 +772,7 @@ const css = `
 .sm-app .ct-tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .sm-app .ct-tabs::-webkit-scrollbar{display:none}
 .sm-app .ct-tabs button{flex:none;padding:12px 16px;font-size:var(--fs-base);color:var(--muted);white-space:nowrap;background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .2s ease,border-color .2s ease}
-.sm-app .ct-tabs button:hover{color:var(--text)}
+
 .sm-app .ct-tabs button.is-active{color:var(--green);font-weight:600;border-bottom-color:var(--green)}
 .sm-app .ct-tabs-main{margin-bottom:12px;margin-top:6px}
 .sm-app .ct-tabs-main button{font-size:calc(var(--fs-base) + 1px)}
@@ -835,8 +835,13 @@ html[data-theme="dark"] .ct-type.t-other::before{background:#e8b04a}
 .ct-modal{width:100%;max-width:600px;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;padding:14px 18px 16px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .ct-modal-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
 .ct-modal-header h2{margin:0;font-size:18px;font-weight:600;line-height:1.3;color:var(--text)}
-.sm-app .ct-modal-close{display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
-.sm-app .ct-modal-close:hover{background:var(--hover);color:var(--text)}
+
+/* close button: background + hover (!important beats the app's global wildcard "modal" rule) */
+.sm-app .ct-modal-close{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:rgba(0,0,0,.06) !important;color:var(--text);cursor:pointer;transition:background-color .15s ease}
+.sm-app .ct-modal-close:hover{background:rgba(0,0,0,.12) !important;color:var(--text)}
+html[data-theme="dark"] .sm-app .ct-modal-close{background:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,255,.16) !important;color:#fff}
+.sm-app .ct-modal-close:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 
 .ct-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;row-gap:7px}
 .ct-full{grid-column:1 / -1}
@@ -913,7 +918,7 @@ html[data-theme="dark"] .ct-type.t-other::before{background:#e8b04a}
 .ct-modal-contact .ct-modal-actions{margin-top:12px}
 .sm-app .ct-modal-contact .ct-save-btn{height:36px;padding:0 14px;font-size:13px;border-radius:7px}
 
-@media (max-width:600px){
+@media (max-width:600px){ 
   .ct-toolbar{flex-direction:column;align-items:flex-start;padding:18px 16px 10px}
   .ct-search-people,.ct-search-company{width:100%}
   .ct-modal{padding:14px 14px 16px}

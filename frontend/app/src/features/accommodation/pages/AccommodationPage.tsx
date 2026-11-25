@@ -6,6 +6,7 @@ import {
 
 /* ---------- Types & data ---------- */
 interface Resident {
+  workerId?: string; // e.g. "SM-1042" → used to open the worker profile
   name: string;
   sp: "Registered" | "No evidence";
   status: string;
@@ -56,8 +57,8 @@ const FACILITY_DETAILS: Record<string, FacilityDetail> = {
     mainContact: "Silvia Hraško",
     contractEnd: "Ongoing",
     residentsList: [
-      { name: "Ivan Petrenko", sp: "No evidence", status: "Available", project: "AutoParts Slovakia", coordinator: "Jana Kollárová", checkIn: "03 Feb 2025" },
-      { name: "Elena Popescu", sp: "Registered", status: "Available", coordinator: "Jana Kollárová", checkIn: "15 Mar 2025" },
+      { workerId: "SM-1042", name: "Ivan Petrenko", sp: "No evidence", status: "Available", project: "AutoParts Slovakia", coordinator: "Jana Kollárová", checkIn: "03 Feb 2025" },
+      { workerId: "SM-0876", name: "Elena Popescu", sp: "Registered", status: "Available", coordinator: "Jana Kollárová", checkIn: "15 Mar 2025" },
     ],
     history: [{ date: "01 Mar 2023", event: "Contract started — 40 beds", by: "Jana Kollárová" }],
     contacts: [{ name: "Silvia Hraško", role: "Property Manager", phone: "+421 900 555 666", email: "silvia@rezidenciapartner.sk" }],
@@ -90,6 +91,29 @@ const utilisation = (f: Facility) => (f.contracted ? Math.round((f.residents / f
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const formatSince = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+
+/* ---------- Project links (open the project page) ---------- */
+const projectHref = (name: string) => `/admin/projects?detail=${encodeURIComponent(name)}`;
+
+function ProjectLinks({ names }: { names: string[] }): React.JSX.Element {
+  if (!names.length) return <>—</>;
+  return (
+    <>
+      {names.map((p, i) => (
+        <React.Fragment key={p}>
+          {i > 0 && ", "}
+          <Link
+            to={projectHref(p)}
+            className="fd-worker-link"
+            onClick={(e) => e.stopPropagation()} // don't open the facility row underneath
+          >
+            {p}
+          </Link>
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
 
 /* ---------- Add Facility modal ---------- */
 interface FormState {
@@ -161,7 +185,7 @@ function AddFacilityModal({ onClose, onSave }: { onClose: () => void; onSave: (f
         <div className="am-modal-head">
           <h2 id="am-modal-title">Add Accommodation Facility</h2>
           <button type="button" className="am-modal-close" onClick={onClose} aria-label="Close">
-            <X size={20} />
+            <X size={20} strokeWidth={2.25} />
           </button>
         </div>
 
@@ -286,7 +310,7 @@ function EditFacilityModal({
         <div className="am-modal-head">
           <h2 id="em-modal-title">Edit Facility</h2>
           <button type="button" className="am-modal-close" onClick={onClose} aria-label="Close">
-            <X size={20} />
+            <X size={20} strokeWidth={2.25} />
           </button>
         </div>
 
@@ -374,7 +398,7 @@ function FacilityDetailView({
     ["Contract Start", facility.since],
     ["Contract End", d.contractEnd],
     ["Contracted Capacity", `${facility.contracted} beds`],
-    ["Linked Projects", facility.projects.length ? facility.projects.join(", ") : "—"],
+    ["Linked Projects", <ProjectLinks key="lp" names={facility.projects} />],
   ];
 
   return (
@@ -456,10 +480,18 @@ function FacilityDetailView({
                   <tbody>
                     {d.residentsList.map((r) => (
                       <tr key={r.name}>
-                        <td><strong>{r.name}</strong></td>
+                        <td>
+                          {r.workerId ? (
+                            <Link to={`/admin/workers?worker=${encodeURIComponent(r.workerId)}`} className="fd-worker-link">
+                              <strong>{r.name}</strong>
+                            </Link>
+                          ) : (
+                            <strong>{r.name}</strong>
+                          )}
+                        </td>
                         <td><span className={`fd-pill ${r.sp === "Registered" ? "ok" : "bad"}`}>SP – {r.sp}</span></td>
                         <td><span className="fd-pill warn">{r.status}</span></td>
-                        <td>{r.project ? <strong>{r.project}</strong> : "—"}</td>
+                        <td>{r.project ? <strong><ProjectLinks names={[r.project]} /></strong> : "—"}</td>
                         <td>{r.coordinator}</td>
                         <td>{r.checkIn}</td>
                         <td>{r.plannedDeparture || "—"}</td>
@@ -536,7 +568,7 @@ function FacilityDetailView({
                   <tbody>
                     {facility.projects.map((p) => (
                       <tr key={p}>
-                        <td><strong>{p}</strong></td>
+                        <td><strong><ProjectLinks names={[p]} /></strong></td>
                         <td>{d.projectCoordinators[p] || facility.responsible || "—"}</td>
                         <td>{d.residentsList.filter((r) => r.project === p).length}</td>
                       </tr>
@@ -782,7 +814,7 @@ export default function AccommodationPage(): React.JSX.Element {
                   <td>{available(f)}</td>
                   <td>{utilisation(f)}%</td>
                   <td>{f.since}</td>
-                  <td>{f.projects.length ? f.projects.join(", ") : "—"}</td>
+                  <td><ProjectLinks names={f.projects} /></td>
                   <td><span className={`sm-pill ${f.status === "Active" ? "ok" : "muted"}`}>{f.status}</span></td>
                 </tr>
               ))}
@@ -848,11 +880,6 @@ const css = `
 
 /* ---- Clickable rows ---- */
 .am-row{cursor:pointer}
-/* ---- Clickable rows ---- */
-
-.am-row {
-  cursor: pointer;
-}
 
 /* Grey background on row hover */
 .am-row:hover td,
@@ -865,7 +892,7 @@ const css = `
 .am-row:hover td:first-child *,
 .am-row td:first-child a:hover,
 .am-row td:first-child button:hover {
-  color: #166534 !important;
+  color: #79c995 !important;
   transition: color 0.2s ease;
 }
 
@@ -886,8 +913,8 @@ const css = `
 .am-modal{width:100%;max-width:640px;background:#fff;border-radius:14px;padding:22px 24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.22);color:var(--text)}
 .am-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .am-modal-head h2{margin:0;font-size:17px;font-weight:600;line-height:1.2}
-.am-modal-close{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
-.am-modal-close:hover{background:#f3f2ee;color:var(--text)}
+.am-modal-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:#f1f0eb;color:var(--text);cursor:pointer;transition:background-color .2s ease}
+.am-modal-close:hover{background:#e6e5df;color:var(--text)}
 .am-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 .am-field{display:flex;flex-direction:column;gap:5px}
 .am-field>span{color:#4a4a45;font-weight:500;font-size:13px}
@@ -934,9 +961,9 @@ const css = `
 .fd-head h1{margin:0;font-size:20px;font-weight:600;line-height:1.2;color:var(--text);margin-bottom:6px}
 .fd-addr{margin:3px 0 10px;font-size:14px;color:var(--muted)}
 .fd-pills{display:flex;flex-wrap:wrap;gap:8px}
-.fd-head .fd-edit{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;height:32px;padding:0 12px;border:1px solid #dcdcd9 !important;border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;box-sizing:border-box}
+.fd-head .fd-edit{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;height:32px;padding:0 12px;border:1px solid #3a4b41 !important;border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;box-sizing:border-box}
 .fd-head .fd-edit svg{width:14px;height:14px}
-.fd-head .fd-edit:hover{background:#f6f5f1}
+.fd-head .fd-edit:hover{border:1px solid #dcdcd9 !important;}
 .fd-head .fd-edit:focus-visible{outline:2px solid #166534;outline-offset:2px}
 
 .fd-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:450;white-space:nowrap;background:#eeede8;color:var(--muted);margin-top:10px}
@@ -950,9 +977,12 @@ const css = `
 .fd-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:14px}
 .fd-tabs button{position:relative;flex:none;padding:12px 16px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer}
 .fd-tabs button:hover{color:var(--text)}
-.fd-tabs button.active{color:#166534;font-weight:600}
+.fd-tabs button.active{color: #166534;font-weight:600}
 .fd-tabs button.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#166534}
 .fd-tabs button:focus-visible{outline:2px solid #166534;outline-offset:-2px;border-radius:6px}
+html[data-theme="dark"] .fd-tabs button.active{color:#9dd5a0}
+html[data-theme="dark"] .fd-tabs button.active::after{background:#9dd5a0}
+html[data-theme="dark"] .fd-tabs button:focus-visible{outline-color:#9dd5a0}
 
 .fd-kv{padding:14px 22px}
 .fd-kv-row{display:grid;grid-template-columns:250px 1fr;gap:16px;padding:8px 0;font-size:14.5px;line-height:1.4}
@@ -975,6 +1005,12 @@ const css = `
 .fd-note{margin:6px 0 0;font-size:13.5px;color:#4a4a45}
 .fd-empty{padding:18px 22px;font-size:14px;color:var(--muted)}
 .fd-empty-inline{padding:12px 0;font-size:14px;color:var(--muted)}
+
+/* ---- Worker name link in Current Residents ---- */
+.fd-worker-link{color:var(--text);text-decoration:none;transition:color .2s ease}
+.fd-worker-link:hover{color:#166534;text-decoration:none}
+html[data-theme="dark"] .fd-worker-link:hover{color:#86d9a3}
+.fd-worker-link:focus-visible{outline:2px solid #166534;outline-offset:2px;border-radius:4px}
 
 /* ---- Hide scrollbars (content still scrolls if it overflows) ---- */
 .fd-tabs,.fd-scroll,.am-panel .sm-table-wrap{scrollbar-width:none;-ms-overflow-style:none}
@@ -1008,6 +1044,99 @@ html[data-theme="dark"] .fd-head .fd-icon img{
 @media (max-width:720px){
   .fd-head{flex-wrap:wrap}
   .fd-kv-row{grid-template-columns:1fr;gap:2px}
+}
+
+/* ---- Modal: dark card design ---- */
+html[data-theme="dark"] .am-overlay{
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+
+html[data-theme="dark"] .am-modal{
+  background:#0f1a14;
+  border:1px solid #2b382f;
+  border-radius:16px;
+  color:#f2f5f3;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  color-scheme:dark; /* makes the date picker icon light */
+}
+html[data-theme="dark"] .am-modal-head h2{
+  color:#f2f5f3;
+  font-size:20px;
+  font-weight:700;
+}
+
+/* Close button: solid rounded square, no border, white X */
+html[data-theme="dark"] .am-modal-close{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  padding:0;
+  border:0;
+  border-radius:8px;
+  background:rgba(255,255,255,.1) !important;
+  color:#f2f5f3 !important;
+  cursor:pointer;
+  transition:background-color .15s ease;
+}
+html[data-theme="dark"] .am-modal-close:hover{
+  background:rgba(255,255,255,.18) !important;
+  border:0;
+  color:#fff !important;
+}
+
+/* Close button in light mode: soft grey background + darker on hover */
+html:not([data-theme="dark"]) .am-modal-close{
+  width:34px;
+  height:34px;
+  border-radius:8px;
+  background:rgba(0,0,0,.05);
+  color:var(--text);
+  transition:background-color .15s ease;
+}
+html:not([data-theme="dark"]) .am-modal-close:hover{
+  background:rgba(0,0,0,.1);
+}
+
+/* Labels + inputs */
+html[data-theme="dark"] .am-modal .am-field>span{color:#f2f5f3}
+html[data-theme="dark"] .am-modal .am-field input,
+html[data-theme="dark"] .am-modal .am-field select{
+  background:#0f1a14;
+  border:1px solid #2b382f;
+  color:#f2f5f3;
+}
+html[data-theme="dark"] .am-modal .am-field input::placeholder{color:#7d8a82}
+html[data-theme="dark"] .am-modal .am-field input:focus,
+html[data-theme="dark"] .am-modal .am-field select:focus{
+  border-color:#86d9a3;
+  box-shadow:0 0 0 3px rgba(134,217,163,.18);
+}
+html[data-theme="dark"] .am-modal .am-field input.err{border-color:#e0605a}
+html[data-theme="dark"] .am-modal .am-select svg{color:#f2f5f3}
+html[data-theme="dark"] .am-modal .am-select select option{background:#0f1a14;color:#f2f5f3}
+html[data-theme="dark"] .am-form-note{color:#a9b5ae}
+html[data-theme="dark"] .am-form-error{color:#ff8a84}
+
+/* Save button: light green with dark text */
+html[data-theme="dark"] .am-modal .am-save{
+  background:#86d9a3 !important;
+  background-color:#86d9a3 !important;
+  color:#0b2415 !important;
+  border:0;
+  font-weight:600;
+  transition:background-color .2s ease;
+}
+html[data-theme="dark"] .am-modal .am-save:hover{
+  background:#a3e6ba !important;
+  background-color:#a3e6ba !important;
+}
+html[data-theme="dark"] .am-save:focus-visible,
+html[data-theme="dark"] .am-modal-close:focus-visible{
+  outline:2px solid #86d9a3;
+  outline-offset:2px;
 }
   
 `;
