@@ -931,7 +931,7 @@ const css = `
 }
 
 .sl-stat .sm-stat-title {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .sl-stat .sm-stat-value {
@@ -1167,7 +1167,7 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
 
 .sl-details-header h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.35;
   font-weight: 600;
   color: #202722;
@@ -1329,7 +1329,7 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
   color: #ffffff !important;
   border: none !important;
   border-radius: 9px;
-  height: 32px;
+  height: 36px;
 }
 
 .sl-modal .sl-modal-actions button.sl-save-btn:hover {
@@ -1424,7 +1424,7 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
 }
 
 .sl-save-notes-btn {
-  height: 32px;
+  height: 36px;
   padding: 0 14px;
 
   border: none;
@@ -1434,8 +1434,8 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
   color: #ffffff;
 
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px !important;
+  font-weight: 600 !important;
 
   cursor: pointer;
   transition: background 0.2s ease;
@@ -1628,5 +1628,15 @@ html[data-theme="dark"] .sl-details-modal::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-
+/* Dark theme: no hover background behind the page heading + description */
+html[data-theme="dark"] .sm-app .sm-title-row,
+html[data-theme="dark"] .sm-app .sm-title-row:hover,
+html[data-theme="dark"] .sm-app .sm-title-row > div,
+html[data-theme="dark"] .sm-app .sm-title-row > div:hover,
+html[data-theme="dark"] .sm-app .sm-title-row h1:hover,
+html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
+background:transparent !important;
+background-color:transparent !important;
+box-shadow:none !important;
+}
 `;

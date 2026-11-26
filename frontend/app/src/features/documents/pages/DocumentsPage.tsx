@@ -303,19 +303,19 @@ export default function DocumentsPage(): React.JSX.Element {
     {
       label: "Held — Not Uploaded",
       value: count("Held — Not Uploaded"),
-      color: "#8a5a00",
+      color: "#ffc46b",
       targetTab: "Held — Not Uploaded",
     },
     {
       label: "Pending Verification",
       value: count("Pending Verification"),
-      color: "#8a5a00",
+      color: "#ffc46b",
       targetTab: "Pending Verification",
     },
     {
       label: "Expiring Soon",
       value: count("Expiring Soon"),
-      color: "#8a5a00",
+      color: "#ffc46b",
       targetTab: "Expiring Soon",
     },
   ];
@@ -617,7 +617,7 @@ const css = `
 .dc-tabs button{padding:8px 14px;font-size:14px}
 .dc-stat{padding:9px 14px}
 .dc-stat .sm-stat-title{font-size:12.5px}
-.dc-stat .sm-stat-value{font-size:22px;line-height:1.1;margin-top:3px}
+.dc-stat .sm-stat-value{font-size:28px;line-height:1.1;margin-top:3px}
 .dc-panel{padding:0 0 8px;margin-bottom:12px}
 .dc-toolbar{gap:10px;padding:12px 16px 10px}
 .dc-search{width:260px;height:34px;padding:0 10px;gap:8px;font-size:13.5px}
@@ -642,5 +642,15 @@ const css = `
 .dc-select svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text)}
 @media (max-width:900px){.dc-filters-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.dc-filters-grid{grid-template-columns:1fr}}
-
+/* Dark theme: no hover background behind the page heading + description */
+html[data-theme="dark"] .sm-app .sm-title-row,
+html[data-theme="dark"] .sm-app .sm-title-row:hover,
+html[data-theme="dark"] .sm-app .sm-title-row > div,
+html[data-theme="dark"] .sm-app .sm-title-row > div:hover,
+html[data-theme="dark"] .sm-app .sm-title-row h1:hover,
+html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
+background:transparent !important;
+background-color:transparent !important;
+box-shadow:none !important;
+}
 `;

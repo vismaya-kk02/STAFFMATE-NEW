@@ -279,7 +279,7 @@ function HolidayModal({ open, project, defaultDate, workers, onClose, onApply }:
 const holidayCss = `
 .ap-modal.hl-modal{max-width:600px;padding:20px 22px 20px}
 .hl-modal .ap-head{margin-bottom:18px}
-.hl-modal .ap-head h2{font-size:17px}
+.hl-modal .ap-head h2{font-size:18px}
 .hl-modal .ap-grid{gap:14px 12px}
 .hl-modal .ap-field label{font-size:12.5px}
 .hl-modal .ap-field input{height:32px;font-size:13px;padding:0 11px}
@@ -289,7 +289,7 @@ const holidayCss = `
 .hl-list .hl-row{display:flex;align-items:center;gap:9px;height:29px;font-size:13px;color:var(--text,#1c1c1a);cursor:pointer}
 .hl-list .hl-row input[type=checkbox]{width:15px;height:15px;margin:0;padding:0;border:0;border-radius:3px;box-shadow:none;accent-color:var(--green,#1a6b2f);cursor:pointer;flex:none}
 .hl-code{letter-spacing:.2px}
-.hl-apply{margin-top:14px;height:34px;font-size:13px}
+.hl-apply{margin-top:14px;height:36px;font-size:14px}
 `;
 
 /* ---------- "Correct all as worked" modal (Needs review card) ---------- */
@@ -2034,9 +2034,10 @@ const modalCss = `
 .ap-head h2{margin:0;font-size:19px;line-height:1.2;font-weight:600;color:var(--text,#1c1c1a)}
 .ap-close{display:grid;place-items:center;width:34px;height:34px;margin-right:0;border-radius:8px;color:#6b6f73;background:transparent;border:0;cursor:pointer;transition:background .15s,color .15s}
 .ap-close svg{width:20px;height:20px}
-.ap-close:hover{background:rgba(0,0,0,.06);color:var(--text,#1c1c1a)}
+.ap-close:hover{background:rgba(0,0,0,.08);color:var(--text,#1c1c1a)}
+.ap-close:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:2px}
 html[data-theme="dark"] .ap-close{background:rgba(255,255,255,.08)!important;color:var(--text,#edf2ee)}
-html[data-theme="dark"] .ap-close:hover{color:var(--text,#edf2ee)}
+html[data-theme="dark"] .ap-close:hover{background:rgba(255,255,255,.18)!important;color:#fff}
 
 .ap-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 15px}
 .ap-field{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -2050,7 +2051,7 @@ html[data-theme="dark"] .ap-close:hover{color:var(--text,#edf2ee)}
 .ap-select select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer}
 .ap-select svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none;color:var(--text,#1c1c1a)}
 .ap-hint{margin:18px 0 14px;font-size:13px;color:var(--muted,#6b6b66)}
-.ap-save{height:38px;padding:0 16px;border-radius:6px;background:var(--green,#1a6b2f);color:#fff;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.ap-save{height:36px;padding:0 16px;border-radius:6px;background:var(--green,#1a6b2f);color:#fff;font-size:14px;font-weight:600;cursor:pointer;border:none}
 .ap-save:hover{filter:brightness(1.08); }
 html[data-theme="dark"] .ap-modal{border:1px solid #26342b}
 html[data-theme="dark"] .ap-save{background: #79c995!important;color:#08390f!important}
@@ -2185,10 +2186,10 @@ function AddRequirementModal({ coordinators, defaultResponsible, onClose, onSave
 }
 
 const requirementCss = `
-.ap-modal.ar-modal{max-width:560px;padding:20px 22px 20px;border-radius:14px}
+.ap-modal.ar-modal{max-width:580px;padding:20px 22px 20px;border-radius:14px}
 .ar-modal .ap-head{margin-bottom:16px}
-.ar-modal .ap-head h2{font-size:17px}
-.ar-modal .ap-close{width:24px;height:24px;margin-right:0}
+.ar-modal .ap-head h2{font-size:18px}
+.ar-modal .ap-close{width:30px;height:30px;margin-right:0}
 .ar-modal .ap-close svg{width:18px;height:18px}
 .ar-modal .ap-grid{gap:14px 12px}
 .ar-modal .ap-field{gap:5px}
@@ -2199,7 +2200,7 @@ const requirementCss = `
 .ar-notes{margin-top:14px}
 .ar-modal .ap-field textarea{width:100%;min-height:56px;padding:8px 11px;border:1px solid var(--line,#dedcd5);border-radius:6px;background:#fff;font:inherit;font-size:13px;line-height:1.45;color:var(--text,#1c1c1a);outline:none;resize:vertical;box-sizing:border-box}
 .ar-modal .ap-field textarea:focus{border-color:var(--green,#1a6b2f);box-shadow:0 0 0 3px rgba(26,107,47,.12)}
-.ar-modal .ap-save{margin-top:16px;height:34px;font-size:13px}
+.ar-modal .ap-save{margin-top:16px;height:36px;font-size:14px}
 `;
 
 /* ---------- Project detail page ---------- */
@@ -3223,6 +3224,24 @@ const css = `
 .st-ctl{display:inline-flex;gap:4px;padding:5px;border-radius:10px;background:#eeede8;margin-bottom:0}
 .st-ctl button{padding:9px 14px;border-radius:7px;font-size:17px;color:var(--muted)}
 .st-ctl button.is-active{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* Statistics: period toggle (Yesterday / Last 7 days / Month) in dark mode */
+html[data-theme="dark"] .st-ctl{
+  background:#1b261f;
+  border:1px solid #26342b;
+}
+html[data-theme="dark"] .st-ctl button{
+  color:var(--muted);
+  background:transparent!important;
+}
+html[data-theme="dark"] .st-ctl button.is-active{
+  background:#2b3a31!important;
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] .st-ctl button:not(.is-active):hover{
+  color:var(--text);
+}
 .st-summary{margin-left:auto;color:var(--muted);font-size:18px;padding-bottom:12px}
 .st-banner{display:flex;align-items:center;gap:14px;padding:14px 22px;margin-bottom:19px;border-radius:12px;background:#fde4bd;color:#4a3410;font-size:18px;line-height:1.4}
 .st-banner svg{flex:none}
@@ -3333,11 +3352,13 @@ const css = `
 .st-note{font-size:12.5px}
 .st-empty{margin:0;color:var(--muted);font-size:13.5px}
 
-/* ---- Daily work status header: button aligned like the design ---- */
 .dw-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:46px}
 .dw-title-row>div{flex:1;min-width:0}
 .dw-title-row .pj-desc{max-width:none;margin-bottom:0}
-.dw-title-row .sm-btn{flex:none;white-space:nowrap;align-self:flex-end;margin-bottom:0}
+
+.dw-title-row .sm-btn{transition:border-color .15s ease,color .15s ease}
+.dw-title-row .sm-btn:hover{border-color: #dcdcd9 !important}
+.dw-title-row .sm-btn:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:2px}
 @media (max-width:900px){
   .dw-title-row{flex-direction:column;align-items:flex-start;gap:12px}
 }
@@ -3416,6 +3437,38 @@ const css = `
 .pd-actions{display:flex;align-items:flex-start;gap:10px;flex:none;align-self:flex-start}
 .pd-actions .sm-btn,.pd-panel-head .sm-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:38px;padding:0 17px;border-radius:8px;font-size:14px;line-height:1;white-space:nowrap}
 .pd-actions .sm-btn svg,.pd-panel-head .sm-btn svg{width:16px;height:16px;flex:none}
+
+.pd-actions .sm-btn{transition:border-color .15s ease,color .15s ease}
+.pd-actions .sm-btn:hover{border-color: #dcdcd9!important}
+.pd-actions .sm-btn:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:2px}
+
+/* ---- Add Requirement button: border color ---- */
+.pd-panel-head .sm-btn{
+  border:1px solid var(--green,#1a6b2f)!important;
+  color:var(--green,#1a6b2f);
+  transition:border-color .15s ease,color .15s ease,background .15s ease;
+}
+.pd-panel-head .sm-btn:hover{
+  border-color:var(--green,#1a6b2f)!important;
+  background:color-mix(in srgb,var(--green,#1a6b2f) 8%,transparent);
+}
+.pd-panel-head .sm-btn:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:2px}
+/* Add Requirement button: dark mode border + hover */
+html[data-theme="dark"] .pd-panel-head .sm-btn{
+  border:1px solid #3a4a40!important;
+  color:var(--text);
+  background:transparent;
+  transition:border-color .15s ease,color .15s ease;
+}
+html[data-theme="dark"] .pd-panel-head .sm-btn:hover{
+  border-color:#dcdcd9!important;
+  background:transparent;
+}
+html[data-theme="dark"] .pd-panel-head .sm-btn:focus-visible{
+  outline:2px solid #dcdcd9;
+  outline-offset:2px;
+}
+
 .pd-tabs button{font-size:15.5px;padding:10px 14px 11px}
 .pd-panel{padding:20px 24px 22px;margin-bottom:16px}
 .pd-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -3434,6 +3487,7 @@ const css = `
 .pd-item strong{font-size:14px;font-weight:600}
 .pd-item span{color:var(--muted)}
 .pd-empty{margin:6px 0;color:var(--muted);font-size:15px}
+
 @media (max-width:1100px){
   .pd-head{flex-wrap:wrap}
   .pd-actions{flex-basis:100%}
@@ -3451,7 +3505,7 @@ const css = `
 .pf-field label{font-size:13.5px;color:var(--muted)}
 .pf-select{position:relative}
 .pf-select select{appearance:none;-webkit-appearance:none;width:100%;height:40px;padding:0 38px 0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14.5px;color:var(--text);outline:none;cursor:pointer;box-sizing:border-box}
-.pf-select select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,107,47,.12)}
+.pf-select select:focus{border-color: #2b382f;box-shadow:0 0 0 3px rgba(26,107,47,.12)}
 .pf-select svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;pointer-events:none;color:var(--text)}
 .pf-clear{margin-top:12px;padding:8px 14px;font-size:14.5px;font-weight:500;color:var(--green);cursor:pointer;border-radius:6px}
 .pf-clear:hover{background:rgba(26,107,47,.08)}
@@ -3582,6 +3636,7 @@ const css = `
 /* ---- Project detail: white icons on the action buttons in dark mode ---- */
 html[data-theme="dark"] .pd-actions .sm-btn img {
   filter: brightness(0) invert(1) !important;
+  
 }
   /* ---- Daily work status: white "Factory holiday / shutdown" icon in dark mode ---- */
 html[data-theme="dark"] .dw-title-row .sm-btn img {

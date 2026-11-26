@@ -820,7 +820,7 @@ const css = `
 
 /* type dot */
 .ct-type{display:inline-flex;align-items:center;gap:8px}
-.ct-type::before{content:"";width:9px;height:9px;border-radius:50%;background:#6b6b66}
+.ct-type::before{content:"";width:6px;height:6px;border-radius:50%;background:#6b6b66}
 .ct-type.t-client::before{background:#1b6b2f}
 .ct-type.t-accom::before{background:#2f5fd0}
 .ct-type.t-staff::before{background:#6b6b66}
@@ -832,7 +832,7 @@ html[data-theme="dark"] .ct-type.t-other::before{background:#e8b04a}
 
 /* modal */
 .ct-modal-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--overlay);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.ct-modal{width:100%;max-width:600px;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;padding:14px 18px 16px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.ct-modal{width:100%;max-width:600px;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;padding:20px 22px 20px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .ct-modal-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
 .ct-modal-header h2{margin:0;font-size:18px;font-weight:600;line-height:1.3;color:var(--text)}
 
@@ -859,7 +859,7 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 .ct-important-option input{width:18px;height:18px;margin:0;accent-color:var(--green)}
 
 .ct-modal-actions{display:flex;justify-content:flex-start;margin-top:10px}
-.sm-app .ct-save-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 15px;border:0;border-radius:7px;background:var(--green);color: var(--on-green);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:filter .15s}
+.sm-app .ct-save-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 15px;border:0;border-radius:7px;background:var(--green);color: var(--on-green);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:filter .15s}
 .sm-app .ct-save-btn:hover{filter:brightness(1.1)}
 .sm-app .ct-save-btn:active{filter:brightness(.92)}
 
@@ -905,7 +905,7 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 /* edit contact modal (compact) */
 .ct-modal.ct-modal-edit.ct-modal-contact{max-width:520px;padding:20px 24px 18px}
 .ct-modal-contact .ct-modal-header{margin-bottom:14px}
-.ct-modal-contact .ct-modal-header h2{font-size:16px}
+.ct-modal-contact .ct-modal-header h2{font-size:18px}
 .ct-modal-contact .ct-form-grid{column-gap:14px;row-gap:12px}
 .ct-modal-contact .ct-field{gap:5px}
 .ct-modal-contact .ct-field label{font-size:13px}
@@ -916,7 +916,7 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 .ct-modal-contact .ct-important-option{margin-top:12px;gap:8px;font-size:13px}
 .ct-modal-contact .ct-important-option input{width:16px;height:16px}
 .ct-modal-contact .ct-modal-actions{margin-top:12px}
-.sm-app .ct-modal-contact .ct-save-btn{height:36px;padding:0 14px;font-size:13px;border-radius:7px}
+.sm-app .ct-modal-contact .ct-save-btn{height:36px;padding:0 14px;font-size:14px;border-radius:7px}
 
 @media (max-width:600px){ 
   .ct-toolbar{flex-direction:column;align-items:flex-start;padding:18px 16px 10px}
@@ -930,5 +930,16 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
   .ct-modal.ct-modal-edit{padding:16px 16px}
   .ct-modal-edit .ct-form-grid{row-gap:14px}
   .ct-modal.ct-modal-edit.ct-modal-contact{padding:16px 16px}
+}
+  /* Dark theme: no hover background behind the page heading + description */
+html[data-theme="dark"] .sm-app .sm-title-row,
+html[data-theme="dark"] .sm-app .sm-title-row:hover,
+html[data-theme="dark"] .sm-app .sm-title-row > div,
+html[data-theme="dark"] .sm-app .sm-title-row > div:hover,
+html[data-theme="dark"] .sm-app .sm-title-row h1:hover,
+html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
+background:transparent !important;
+background-color:transparent !important;
+box-shadow:none !important;
 }
 `;

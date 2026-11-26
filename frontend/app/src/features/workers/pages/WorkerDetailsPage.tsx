@@ -2556,9 +2556,13 @@ html[data-theme="dark"] .sm-pill.info{background:#1f3350;color:#9db8ff}
 .wd-who h1 span{font-size:14px;font-weight:500;color:var(--muted)}
 .wd-who p{margin:3px 0 0;font-size:14px;color:var(--muted)}
 .wd-head-btns{display:flex;gap:8px;flex:none}
-.wd-head .sm-btn,.wd-panel-head .sm-btn,.wd-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font-size:13px;line-height:1;white-space:nowrap}
-.wd-head .sm-btn svg,.wd-panel-head .sm-btn svg,.wd-btn svg{width:14px;height:14px;flex:none}
 
+.wd-head .sm-btn,.wd-panel-head .sm-btn,.wd-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;border-radius:8px;font-size:14px;line-height:1;white-space:nowrap}
+.wd-head .sm-btn svg,.wd-panel-head .sm-btn svg,.wd-btn svg{width:14px;height:14px;flex:none}
+/* hover: green border on Begin termination / Edit Profile */
+.wd-head .sm-btn{transition:border-color .15s ease,color .15s ease}
+.wd-head .sm-btn:hover{border-color: #dcdcd9 !important}
+.wd-head .sm-btn:focus-visible{outline:2px solid var(--green,#167538);outline-offset:2px}
 
 .wd-sum{display:grid;grid-template-columns:1.55fr 1fr 1.1fr 1fr 1.2fr 1fr 1fr;padding:0;margin-bottom:10px;overflow:hidden}
 .wd-sum>div{padding:10px 12px 11px;border-left:1px solid var(--line);min-width:0}
@@ -2588,6 +2592,21 @@ html[data-theme="dark"] .sm-pill.info{background:#1f3350;color:#9db8ff}
 .wd-panel{padding:14px 18px 16px;margin-bottom:12px}
 .wd-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .wd-panel-head h3,.wd-sub{margin:0;font-size:14px;font-weight:600;color:var(--text)}
+/* Transfer / End Assignment buttons (Assignments tab): dark mode border + hover */
+html[data-theme="dark"] .wd-panel-head .sm-btn{
+  border:1px solid #3a4a40!important;
+  color:var(--text);
+  background:transparent;
+  transition:border-color .15s ease,color .15s ease;
+}
+html[data-theme="dark"] .wd-panel-head .sm-btn:hover{
+  border-color:#dcdcd9!important;
+  background:transparent;
+}
+html[data-theme="dark"] .wd-panel-head .sm-btn:focus-visible{
+  outline:2px solid #dcdcd9;
+  outline-offset:2px;
+}
 .wd-sub{margin:16px 0 6px}
 .wd-kv{display:grid;grid-template-columns:190px 1fr;gap:9px 14px;margin-bottom:14px;font-size:14px;line-height:1.35}
 .wd-kv dt{color:var(--muted)}
@@ -2706,7 +2725,7 @@ html[data-theme="dark"] .tm-close:hover{background:rgba(255,255,255,.16)!importa
 .tr-dialog .tm-field input,.tr-dialog .tm-select select{height:38px;font-size:13px;padding:0 12px;border-radius:9px}
 .tr-dialog .tm-select svg{top:12px}
 .tr-dialog .tm-grid{gap:12px 18px;margin-bottom:18px}
-.tr-dialog .tm-submit{height:34px;padding:0 18px;font-size:14px;font-weight:600;border-radius:9px;border:none}
+.tr-dialog .tm-submit{height:36px;padding:0 18px;font-size:14px;font-weight:600;border-radius:9px;border:none}
 
 /* ---- Did not start dialog (larger layout, matches the design screenshot) ---- */
 .tm-dialog.dns-dialog{max-width:720px;padding:24px 22px;border-radius:24px}
@@ -2823,7 +2842,7 @@ html[data-theme="dark"] .sp-field input{background:var(--surface-2)!important;co
 
 /* save button */
 .sp-modal-footer{display:flex;justify-content:flex-start}
-.sp-save-btn{min-height:36px;padding:0 16px;border:0;border-radius:10px;background:#167538;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .2s ease}
+.sp-save-btn{min-height:36px;padding:0 16px;border:0;border-radius:10px;background:#167538;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .2s ease}
 .sp-save-btn:hover{background:#125f2d}
 html[data-theme="dark"] .sp-save-btn{background:#9dd5a0!important;color:#08390f!important}
 html[data-theme="dark"] .sp-save-btn:hover{background:#8cc890!important}
@@ -2841,12 +2860,27 @@ html[data-theme="dark"] .wd-panel-head .sm-btn img,
 html[data-theme="dark"] .wd-btn img{
   filter:brightness(0) invert(1)!important;
 }
+  /* Update SP Record button: dark mode border + hover */
+html[data-theme="dark"] .wd-btn{
+  border:1px solid #3a4a40!important;
+  color:var(--text);
+  background:transparent;
+  transition:border-color .15s ease,color .15s ease;
+}
+html[data-theme="dark"] .wd-btn:hover{
+  border-color:#dcdcd9!important;
+  background:transparent;
+}
+html[data-theme="dark"] .wd-btn:focus-visible{
+  outline:2px solid #dcdcd9;
+  outline-offset:2px;
+}
 /* Add Worker icon: #08390f in dark theme only */
 html[data-theme="dark"] .sm-btn-primary img[src$="worker_add.svg"] {
   filter: brightness(0) saturate(100%) invert(17%) sepia(65%) saturate(6327%)
           hue-rotate(141deg) brightness(38%) contrast(94%);
 }
-/* ---- Accommodation Check In modal ---- */
+
 .ci-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,38,32,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .ci-modal{width:680px;max-width:100%;max-height:calc(100vh - 40px);overflow-y:auto;padding:30px;background:var(--card,#fff);color:var(--text,#202820);border:1px solid var(--line,#e4e2dc);border-radius:19px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
 html[data-theme="dark"] .ci-modal{background:var(--card)!important;border:1px solid #26342b!important}
@@ -2854,14 +2888,14 @@ html[data-theme="dark"] .ci-modal{background:var(--card)!important;border:1px so
 .ci-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
 .ci-header h2{margin:0;font-size:18px;line-height:1.3;font-weight:600;color:var(--text,#202820)}
 
-/* close button */
+
 .ci-close{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text,#202820);cursor:pointer;transition:background .15s,color .15s}
 .ci-close:hover{background:rgba(0,0,0,.06)}
 .ci-close:focus-visible{outline:2px solid var(--green,#167538);outline-offset:2px}
 html[data-theme="dark"] .ci-close{background:rgba(255,255,255,.08)!important;color:var(--text,#edf2ee)!important}
 html[data-theme="dark"] .ci-close:hover{background:rgba(255,255,255,.14)!important}
 
-/* fields */
+
 .ci-field{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--text,#626c65);font-size:13px;font-weight:500}
 .ci-field b{font-weight:600}
 .ci-field input,.ci-select select{height:39px;box-sizing:border-box;border:1px solid var(--line,#d5dcd5);border-radius:10px;padding:0 14px;background:var(--surface-2,#fff);color:var(--text,#252b26);font:inherit;font-size:14px;outline:none}
@@ -2875,8 +2909,8 @@ html[data-theme="dark"] .ci-select select option{background:var(--card);color:va
 .ci-date{width:356px;max-width:100%;margin-top:18px}
 .ci-note{margin:20px 0 16px;color:var(--muted,#68736c);font-size:13px;line-height:1.55}
 
-/* submit button */
-.ci-submit{height:40px;padding:0 18px;border:0;border-radius:10px;background:#167538;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
+
+.ci-submit{height:36px;padding:0 18px;border:0;border-radius:10px;background:#167538;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
 .ci-submit:hover{background:#125f2d}
 .ci-submit:disabled{opacity:.5;cursor:not-allowed}
 html[data-theme="dark"] .ci-submit{background:#9dd5a0!important;color:#08390f!important}
@@ -2887,7 +2921,7 @@ html[data-theme="dark"] .ci-submit:hover:not(:disabled){background:#8cc890!impor
 .ci-modal::-webkit-scrollbar-thumb{background:var(--line,#d5dcd5);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 @media(max-width:650px){.ci-modal{padding:22px}.ci-header{margin-bottom:22px}.ci-date{width:100%}
 }
-/* ---- Add Facility modal ---- */
+
 .am-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,40,40,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto}
 .am-modal{width:100%;max-width:640px;background:var(--card,#fff);border:1px solid var(--line,#e4e2dc);border-radius:14px;padding:22px 24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.22);color:var(--text)}
 html[data-theme="dark"] .am-modal{background:var(--card)!important;border:1px solid #26342b!important}
@@ -2895,13 +2929,13 @@ html[data-theme="dark"] .am-modal{background:var(--card)!important;border:1px so
 .am-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .am-modal-head h2{margin:0;font-size:17px;font-weight:600;line-height:1.2;color:var(--text)}
 
-/* close button */
+
 .am-modal-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--text);cursor:pointer;transition:background .15s,color .15s}
 .am-modal-close:hover{background:rgba(0,0,0,.06);color:var(--text)}
 html[data-theme="dark"] .am-modal-close{background:rgba(255,255,255,.08)!important;color:var(--text)!important}
 html[data-theme="dark"] .am-modal-close:hover{background:rgba(255,255,255,.14)!important}
 
-/* fields */
+
 .am-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 .am-field{display:flex;flex-direction:column;gap:5px}
 .am-field>span{color:var(--text);font-weight:500;font-size:13px}
@@ -2919,7 +2953,7 @@ html[data-theme="dark"] .am-field select option{background:var(--card);color:var
 .am-form-error{margin:10px 0 0;font-size:12.5px;color:#d14343}
 .am-form-note{margin:14px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 
-/* save button */
+
 .am-modal .am-save{margin-top:16px;height:36px;padding:0 16px;border:0;border-radius:7px;background:#166534!important;color:#fff!important;font-size:13.5px;font-weight:600;cursor:pointer}
 .am-modal .am-save:hover{background:#14532d!important}
 html[data-theme="dark"] .am-modal .am-save{background:#9dd5a0!important;color:#08390f!important}
@@ -2930,11 +2964,11 @@ html[data-theme="dark"] .am-modal .am-save:hover{background:#8cc890!important}
   .am-form-grid{grid-template-columns:1fr}
 }
 
-/* ---- Upload document modal (sized from the design screenshot) ---- */
+
 .ud-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,38,32,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .ud-modal{width:680px;max-width:100%;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;padding:26px;background:var(--card,#fff);color:var(--text,#202820);font-family:inherit;border:1px solid var(--line,#e4e2dc);border-radius:19px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
 
-/* header */
+
 .ud-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:28px;margin-bottom:22px}
 .ud-head h2{margin:0;font-size:18px;line-height:1.3;font-weight:600;color:var(--text,#202820)}
 .ud-close{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#68736c;cursor:pointer;transition:background .15s,color .15s}
@@ -2963,7 +2997,7 @@ html[data-theme="dark"] .am-modal .am-save:hover{background:#8cc890!important}
 .ud-check input{width:16px;height:16px;margin:0;accent-color:#166534;cursor:pointer}
 
 /* upload button */
-.ud-submit{display:block;margin-top:22px;height:35px;padding:0 14px;border:0;border-radius:7px;background:#167538;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
+.ud-submit{display:block;margin-top:22px;height:36px;padding:0 14px;border:0;border-radius:7px;background:#167538;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .18s ease}
 
 
 .ud-modal::-webkit-scrollbar{width:10px}
@@ -2989,26 +3023,17 @@ html[data-theme="dark"] .ud-check{color:#f2f5f3}
 html[data-theme="dark"] .ud-check input{accent-color:#9dd5a0}
 html[data-theme="dark"] .ud-submit{background:#9dd5a0!important;color:#08390f!important}
 html[data-theme="dark"] .ud-submit:hover:{background:#8cc890!important}
-/* Workers page: remove hover background from the title area */
-.wk-enter .sm-title-row,
-.wk-enter .sm-title-row:hover,
-.wk-enter .sm-title-row:focus,
-.wk-enter .sm-title-row:focus-within,
-.wk-enter .sm-title-row > div,
-.wk-enter .sm-title-row > div:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
 
-/* Keep the Workers heading and description transparent on hover */
-.wk-enter .sm-title-row h1,
-.wk-enter .sm-title-row h1:hover,
-.wk-enter .sm-title-row p,
-.wk-enter .sm-title-row p:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
+
+/* Dark theme: no hover background behind the page heading + description */
+html[data-theme="dark"] .sm-app .sm-title-row,
+html[data-theme="dark"] .sm-app .sm-title-row:hover,
+html[data-theme="dark"] .sm-app .sm-title-row > div,
+html[data-theme="dark"] .sm-app .sm-title-row > div:hover,
+html[data-theme="dark"] .sm-app .sm-title-row h1:hover,
+html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
+background:transparent !important;
+background-color:transparent !important;
+box-shadow:none !important;
 }
 `;

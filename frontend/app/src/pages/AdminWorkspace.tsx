@@ -190,13 +190,17 @@ export default function AdminWorkspace(): React.JSX.Element {
  *   --on-green    text on green buttons    --danger(+bg) errors
  *   --warn-text / --warn-bg   warnings     --hover / --hover-soft  hover fills
  *   --shadow, --overlay       popups
+ *   --font-body               app-wide font stack
  *
  * Top bar styles (search, bell, notifications, search modal, top bar avatar
- * colours and its dark-theme overrides) now live in Topbar.tsx.
+ * colours and its dark-theme overrides) live in Topbar.tsx.
+ * Overview page styles (work queue, cards, alerts, rows, contacts ...) live in
+ * OverviewPage.tsx.
  * Sizing is fluid so the page looks the same at any browser zoom.
  */
 const css = `
 :root{
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --green:#1b6b2f; --green-soft:#e3f0e0; --on-green:#ffffff;
   --bg:#f5f4f0; --card:#ffffff; --surface-2:#faf9f6;
   --line:#e4e2dc; --text:#1c1c1a; --muted:#5f5e58;
@@ -205,6 +209,11 @@ const css = `
   --hover:#ecebe6; --hover-soft:#f6f6f4;
   --shadow:0 16px 40px rgba(20,30,20,.16); --overlay:rgba(25,31,26,.34);
 }
+
+/* app-wide font: also covers modals, which render into document.body outside .sm-app */
+html, body, #root{font-family:var(--font-body)}
+button, input, select, textarea{font-family:inherit}
+
 .sm-app{
   /* ---- light theme tokens ---- */
   --green:#1b6b2f; --green-soft:#e3f0e0; --on-green:#ffffff;
@@ -221,7 +230,7 @@ const css = `
   --fs-sm:clamp(13px, 0.78vw, 15px);
   position:fixed; inset:0; z-index:1; display:flex; width:100%; height:100%;
   margin:0; padding:0; max-width:none; text-align:left; font-size:var(--fs-base); line-height:1.4;
-  font-family:Inter,"Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+  font-family:var(--font-body); -webkit-font-smoothing:antialiased;
   color:var(--text); background:var(--bg); overflow:hidden;
 }
 .sm-app *{box-sizing:border-box}
@@ -229,6 +238,7 @@ const css = `
 .sm-app ul,.sm-app hr{margin:0;padding:0}
 .sm-app a{color:inherit;text-decoration:none}
 .sm-app button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.sm-app input,.sm-app select,.sm-app textarea{font-family:inherit}
 
 /* shared avatar base (sidebar + top bar). Top bar colours are set in Topbar.tsx */
 .sm-avatar{width:35px;height:35px;border-radius:50%;background:#0b4b1b;color:#b9f1be;font-weight:700;display:grid;place-items:center;font-size:14px;flex:none}
@@ -258,19 +268,6 @@ const css = `
 .sm-stat-value.is-danger{color:var(--danger)}
 .sm-stat-caption{font-size:var(--fs-sm);color:var(--muted);line-height:1.35}
 
-.sm-queue{padding:0 22px;margin-bottom:19px}
-.sm-queue-head{display:flex;justify-content:space-between;align-items:center;height:67px;color:var(--muted);gap:12px}
-.sm-queue-head h3{display:flex;align-items:center;gap:11px;font-size:clamp(16px,.9vw + .3rem,18px);font-weight:600;color:var(--text)}
-.sm-queue-head span{font-size:var(--fs-base)}
-.sm-queue-row{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:11px 0 16px;border-bottom:1px solid var(--line)}
-.sm-queue-row:last-child{border-bottom:0}
-.sm-queue-row svg{flex:none;color:var(--muted)}
-.sm-count{flex:none;width:42px;height:42px;border-radius:8px;background:var(--danger-bg);color:var(--danger);font-weight:700;font-size:19px;display:grid;place-items:center}
-.sm-count.is-warn{background:var(--warn-bg);color:var(--warn-text)}
-.sm-queue-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sm-queue-text strong{font-size:clamp(15px,.9vw + .25rem,18px);font-weight:600;color:var(--text)}
-.sm-queue-text small{font-size:var(--fs-base);color:var(--muted)}
-
 /* footer: never cut off, wraps gracefully if space runs out */
 .sm-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:8px var(--pad-x);min-height:54px;border-top:1px solid var(--line);background:var(--card);font-size:var(--fs-sm);color:var(--muted);flex:none}
 .sm-footer b{color:var(--text)}
@@ -281,20 +278,7 @@ const css = `
 .sm-app .sm-footer a:hover{color:var(--text)}
 .sm-version{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:999px;padding:6px 14px;white-space:nowrap}
 
-/* ---- overview sections ---- */
-.sm-pad{padding:0 22px 14px;margin-bottom:19px}
-.sm-grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:19px;align-items:stretch;margin-bottom:19px}
-.sm-grid2 > .sm-card{margin-bottom:0;min-width:0}
-.sm-ch{display:flex;justify-content:space-between;align-items:center;height:62px;gap:12px}
-.sm-ch h3{display:flex;align-items:center;gap:11px;font-size:clamp(16px,.9vw + .3rem,18px);font-weight:600;color:var(--text)}
-.sm-link{color:var(--green);font-weight:600;font-size:var(--fs-sm);white-space:nowrap}
-.sm-banner{display:flex;align-items:center;gap:11px;background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:12px 16px;font-size:var(--fs-base);margin-bottom:8px}
-.sm-banner svg{flex:none}
-.sm-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 8px}
-.sm-row > div:first-child{min-width:0}
-.sm-row strong,.sm-table strong,.sm-contacts strong{display:block;font-size:var(--fs-base);font-weight:600;color:var(--text)}
-.sm-row small,.sm-table small,.sm-contacts small{display:block;font-size:var(--fs-sm);color:var(--muted)}
-.sm-row-right{display:flex;align-items:center;gap:10px;flex:none}
+/* ---- shared pills, buttons and tables (used by several pages) ---- */
 .sm-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
 .sm-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .sm-pill.ok{background:var(--green-soft);color:var(--green)}
@@ -306,23 +290,13 @@ const css = `
 .sm-table th{font-size:14px;font-weight:500;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line)}
 .sm-table td{padding:12px 8px;font-size:var(--fs-base);color:var(--text);border-bottom:1px solid var(--line);vertical-align:middle}
 .sm-table tr:last-child td{border-bottom:0}
-.sm-alert{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:var(--danger-bg);color:var(--text);margin-bottom:10px}
-.sm-alert svg{flex:none;color:var(--danger)}
-.sm-alert.is-warn{background:var(--warn-bg)}
-.sm-alert.is-warn svg{color:var(--warn-text)}
-.sm-alert-text{flex:1;min-width:0;font-size:var(--fs-sm);line-height:1.45}
-.sm-kv{display:grid;grid-template-columns:minmax(120px,280px) 1fr;row-gap:10px;margin:0 0 12px 8px;font-size:var(--fs-base)}
-.sm-kv dt{color:var(--muted)} .sm-kv dd{margin:0;color:var(--text)}
-.sm-kv dd.good{color:var(--green);font-weight:700}
-.sm-contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:8px 8px 10px}
+.sm-table strong{display:block;font-size:var(--fs-base);font-weight:600;color:var(--text)}
+.sm-table small{display:block;font-size:var(--fs-sm);color:var(--muted)}
 
 /* ---- breakpoints (viewport in CSS px; 150% zoom on a 1920 screen ≈ 1280) ---- */
 @media (max-width:1400px){
   .sm-dev{display:none}
   .sm-stat{padding:16px 14px;min-height:112px}
-}
-@media (max-width:1100px){
-  .sm-grid2,.sm-contacts{grid-template-columns:1fr}
 }
 @media (max-width:900px){
   .sm-stat-group{grid-template-columns:repeat(2,minmax(0,1fr))}

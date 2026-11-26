@@ -533,18 +533,58 @@ export function useDailyStatusParams(defaultProject: string) {
   return { project, setProject, date, setDate };
 }
 
-/** The overview (home) page body. Render it as the index route of /admin. */
-export function OverviewContent(): React.JSX.Element {
-  const [asOf, setAsOf] = useState("2026-09-09");
-  const [asOfOpen, setAsOfOpen] = useState(false);
-  const [addWorkerOpen, setAddWorkerOpen] = useState(false);
-  return (
-    <>
-      {/* All colours come from the theme variables in AdminWorkspace.tsx,
-          so this page follows the light / dark theme automatically. */}
-      <style>{`
+/* ---------- Styles ----------
+ * Everything the Overview page needs on top of the shared styles in
+ * AdminWorkspace.tsx (theme tokens, .sm-card, .sm-stat-group, .sm-table,
+ * .sm-pill, .sm-btn ...). All colours come from the theme variables, so this
+ * page follows the light / dark theme automatically.
+ */
+const overviewCss = `
+/* ---- work queue ---- */
+.sm-queue{padding:0 22px;margin-bottom:19px}
+.sm-queue-head{display:flex;justify-content:space-between;align-items:center;height:67px;color:var(--muted);gap:12px}
+.sm-queue-head h3{display:flex;align-items:center;gap:11px;font-size:clamp(16px,.9vw + .3rem,18px);font-weight:600;color:var(--text)}
+.sm-queue-head span{font-size:var(--fs-base)}
+.sm-queue-row{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:11px 0 16px;border-bottom:1px solid var(--line)}
+.sm-queue-row:last-child{border-bottom:0}
+.sm-queue-row svg{flex:none;color:var(--muted)}
+.sm-count{flex:none;width:42px;height:42px;border-radius:8px;background:var(--danger-bg);color:var(--danger);font-weight:700;font-size:19px;display:grid;place-items:center}
+.sm-count.is-warn{background:var(--warn-bg);color:var(--warn-text)}
+.sm-queue-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sm-queue-text strong{font-size:14px;font-weight:600;color:var(--text)}
+.sm-queue-text small{font-size:13px;color:var(--muted)}
 
-      /* Smaller percentage badges in Accommodation */
+/* ---- overview sections ---- */
+.sm-pad{padding:0 22px 14px;margin-bottom:19px}
+.sm-grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:19px;align-items:stretch;margin-bottom:19px}
+.sm-grid2 > .sm-card{margin-bottom:0;min-width:0}
+.sm-ch{display:flex;justify-content:space-between;align-items:center;height:62px;gap:12px}
+.sm-ch h3{display:flex;align-items:center;gap:11px;font-size:clamp(16px,.9vw + .3rem,18px);font-weight:600;color:var(--text)}
+.sm-link{color:var(--green);font-weight:600;font-size:var(--fs-sm);white-space:nowrap}
+.sm-banner{display:flex;align-items:center;gap:11px;background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:12px 16px;font-size:var(--fs-base);margin-bottom:8px}
+.sm-banner svg{flex:none}
+.sm-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 8px}
+.sm-row > div:first-child{min-width:0}
+.sm-row strong,.sm-contacts strong{display:block;font-size:var(--fs-base);font-weight:600;color:var(--text)}
+.sm-row small,.sm-contacts small{display:block;font-size:var(--fs-sm);color:var(--muted)}
+.sm-row-right{display:flex;align-items:center;gap:10px;flex:none}
+.sm-alert{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:var(--danger-bg);color:var(--text);margin-bottom:10px}
+.sm-alert svg{flex:none;color:var(--danger)}
+.sm-alert.is-warn{background:var(--warn-bg)}
+.sm-alert.is-warn svg{color:var(--warn-text)}
+.sm-alert-text{flex:1;min-width:0;font-size:var(--fs-sm);line-height:1.45}
+.sm-kv{display:grid;grid-template-columns:minmax(120px,280px) 1fr;row-gap:10px;margin:0 0 12px 8px;font-size:var(--fs-base)}
+.sm-kv dt{color:var(--muted)} .sm-kv dd{margin:0;color:var(--text)}
+.sm-kv dd.good{color:var(--green);font-weight:700}
+.sm-contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:8px 8px 10px}
+
+@media (max-width:1100px){
+  .sm-grid2,.sm-contacts{grid-template-columns:1fr}
+}
+
+/* ---- Overview-specific tweaks ---- */
+
+/* Smaller percentage badges in Accommodation */
 .sm-bed-pill {
   padding: 2px 8px !important;
   font-size: 12px !important;
@@ -558,89 +598,89 @@ export function OverviewContent(): React.JSX.Element {
   width: 7px;
   height: 7px;
 }
-        .sm-stat.is-clickable { transition: background-color 0.15s ease; }
-        .sm-stat.is-clickable:hover { background-color: var(--hover-soft); }
-        .sm-stat.is-clickable:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-        .sm-ch .sm-link { color: #edf2ee; font-weight: 500; text-decoration: none; }
-        .sm-ch .sm-link:hover { text-decoration: none; }
-        .sm-alert .sm-link { color: var(--green); font-weight: 500; text-decoration: none; cursor: pointer; }
-        .sm-alert .sm-link:hover { text-decoration: none; }
+.sm-stat.is-clickable { transition: background-color 0.15s ease; }
+.sm-stat.is-clickable:hover { background-color: var(--hover-soft); }
+.sm-stat.is-clickable:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.sm-ch .sm-link { color: #edf2ee; font-weight: 500; text-decoration: none; }
+.sm-ch .sm-link:hover { text-decoration: none; }
+.sm-alert .sm-link { color: var(--green); font-weight: 500; text-decoration: none; cursor: pointer; }
+.sm-alert .sm-link:hover { text-decoration: none; }
 
-        /* Clickable project name in "Projects & Assignments" */
-        .sm-proj-link {
-          display: block; padding: 0; border: 0; background: none;
-          font: inherit; color: inherit; text-align: left; cursor: pointer;
-        }
-        .sm-proj-link:hover strong { color: var(--green); text-decoration: none; }
-        .sm-proj-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+/* Clickable project name in "Projects & Assignments" */
+.sm-proj-link {
+  display: block; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.sm-proj-link:hover strong { color: var(--green); text-decoration: none; }
+.sm-proj-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
 
-        .sm-queue .sm-queue-row {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          width: 100%;
-          padding: 14px 0;
-          background: transparent;
-          border: 0;
-          border-bottom: 1px solid var(--line);
-          text-align: left;
-          cursor: pointer;
-          transition: background-color 0.15s ease;
-        }
-        .sm-queue .sm-queue-row:last-child { border-bottom: 0; }
-        .sm-queue .sm-queue-row:hover { background-color: var(--hover-soft); }
+.sm-queue .sm-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.sm-queue .sm-queue-row:last-child { border-bottom: 0; }
+.sm-queue .sm-queue-row:hover { background-color: var(--hover-soft); }
 
-        /* Clickable rows (announcements, facilities) */
-        .sm-row-btn {
-          width: 100%;
-          background: transparent;
-          border: 0;
-          text-align: left;
-          font: inherit;
-          color: inherit;
-          cursor: pointer;
-          transition: background-color 0.15s ease;
-        }
-        .sm-row-btn:hover { background-color: var(--hover-soft); }
-        .sm-row-btn:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-        /* Smaller Due soon badge in My Tasks */
-        .sm-task-due-pill {
-          padding: 4px 9px !important;
-          font-size: 12px !important;
-          line-height: 1.2;
-          min-height: 24px;
-          border-radius: 20px;
-          gap: 5px;
-        }
+/* Clickable rows (announcements, facilities) */
+.sm-row-btn {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.sm-row-btn:hover { background-color: var(--hover-soft); }
+.sm-row-btn:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+/* Smaller Due soon badge in My Tasks */
+.sm-task-due-pill {
+  padding: 4px 9px !important;
+  font-size: 12px !important;
+  line-height: 1.2;
+  min-height: 24px;
+  border-radius: 20px;
+  gap: 5px;
+}
 
-        .sm-task-due-pill::before {
-          width: 7px;
-          height: 7px;
-        }
-          /* Smaller daily status badges */
-        .sm-daily-status {
-          padding: 4px 10px !important;
-          font-size: 12px !important;
-          line-height: 1.2 !important;
-          min-height: 26px;
-          border-radius: 20px;
-          gap: 6px;
-        }
+.sm-task-due-pill::before {
+  width: 7px;
+  height: 7px;
+}
+/* Smaller daily status badges */
+.sm-daily-status {
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  min-height: 26px;
+  border-radius: 20px;
+  gap: 6px;
+}
 
-        /* Smaller status dots */
-        .sm-daily-status::before {
-          width: 7px;
-          height: 7px;
-        }
+/* Smaller status dots */
+.sm-daily-status::before {
+  width: 7px;
+  height: 7px;
+}
 
-        /* Smaller Record button */
-        .sm-daily-record {
-          padding: 6px 12px !important;
-          font-size: 12px !important;
-          min-height: 32px;
-          border-radius: 8px;
-        }
- /* Add Worker icon: #08390f in dark theme only */
+/* Smaller Record button */
+.sm-daily-record {
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  min-height: 32px;
+  border-radius: 8px;
+}
+/* Add Worker icon: #08390f in dark theme only */
 html[data-theme="dark"] .sm-btn-primary img[src$="worker_add.svg"] {
   filter: brightness(0) saturate(100%) invert(17%) sepia(65%) saturate(6327%)
           hue-rotate(141deg) brightness(38%) contrast(94%);
@@ -698,9 +738,9 @@ html[data-theme="dark"] .sm-ch .sm-ch-icon {
   -webkit-mask: var(--icon) center / contain no-repeat !important;
   mask: var(--icon) center / contain no-repeat !important;
   filter: none !important;
-  
 }
-  html[data-theme="dark"] .sm-title-row,
+
+html[data-theme="dark"] .sm-title-row,
 html[data-theme="dark"] .sm-title-row:hover,
 html[data-theme="dark"] .sm-title-row:hover > *,
 html[data-theme="dark"] .sm-title-text,
@@ -729,9 +769,16 @@ html[data-theme="light"] .sm-btn.sm-btn-primary.sm-add-worker-btn:hover {
   background: #8cc890 !important;
   background-color: #8cc890 !important;
 }
- 
+`;
 
-      `}</style>
+/** The overview (home) page body. Render it as the index route of /admin. */
+export function OverviewContent(): React.JSX.Element {
+  const [asOf, setAsOf] = useState("2026-09-09");
+  const [asOfOpen, setAsOfOpen] = useState(false);
+  const [addWorkerOpen, setAddWorkerOpen] = useState(false);
+  return (
+    <>
+      <style>{overviewCss}</style>
 
       <div className="sm-crumb">Home</div>
       <div className="sm-title-row">

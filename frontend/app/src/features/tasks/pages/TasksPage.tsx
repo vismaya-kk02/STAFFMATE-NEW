@@ -1501,7 +1501,7 @@ html[data-theme="dark"] .tk-task-details-modal .tk-modal-close:hover {
 .tk-modal-header h2 {
   margin: 0;
   font-size: 18px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
   color: #202722;
 }
@@ -1674,10 +1674,10 @@ html[data-theme="dark"] .tk-task-details-modal .tk-modal-close:hover {
   border: 0;
   border-radius: 9px;
   background: #166534;
-  color: #fff;
+  color: #fff ;
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 600 !important;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -1756,8 +1756,7 @@ html[data-theme="dark"] .tk-task-details-modal .tk-modal-close:hover {
 }
 
 .tk-task-modal .tk-create-btn {
-  min-height: 32px;
-  height: 32px;
+  height: 36px;
   padding: 0 14px;
   border-radius: 8px;
   font-size: 14px;
@@ -2224,5 +2223,15 @@ html[data-theme="dark"] .tk-modal-close {
 html[data-theme="dark"] .tk-modal-close:hover {
   background: rgba(255, 255, 255, 0.15) !important;
 }
-
+/* Dark theme: no hover background behind the page heading + description */
+html[data-theme="dark"] .sm-app .sm-title-row,
+html[data-theme="dark"] .sm-app .sm-title-row:hover,
+html[data-theme="dark"] .sm-app .sm-title-row > div,
+html[data-theme="dark"] .sm-app .sm-title-row > div:hover,
+html[data-theme="dark"] .sm-app .sm-title-row h1:hover,
+html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
+background:transparent !important;
+background-color:transparent !important;
+box-shadow:none !important;
+}
 `;

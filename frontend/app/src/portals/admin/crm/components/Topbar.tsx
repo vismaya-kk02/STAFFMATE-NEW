@@ -35,7 +35,7 @@ const initialNotifications: NotificationItem[] = [
   { id: 3, count: 2, title: "Social Insurance evidence to verify", detail: "Dmytro Kovalenko, Nikola Ionescu", tone: "warn", icon: "/images/social_insurance.svg", to: "/admin/documents", read: false },
   { id: 4, count: 1, title: "Terminations missing documentation", detail: "Viorel Koval", tone: "danger", icon: "/images/missing.svg", to: "/admin/workers", read: false },
   { id: 5, count: 1, title: "Expected departures reported by coordinators", detail: "Taras Georgiev", tone: "warn", icon: "/images/departures.svg", to: "/admin/workers", read: false },
-  { id: 6, count: 1, title: "Daily records to review after late verification", detail: "Petar Marković", tone: "warn", icon: "/images/daily_records.svg", to: "/admin/projects", read: false },
+  { id: 6, count: 1, title: "Daily records to review after late verification", detail: "Petar Marković", tone: "warn", icon: "/images/records_review.svg", to: "/admin/projects", read: false },
 ];
 
 /* ---------- Components ---------- */
@@ -101,7 +101,15 @@ const NotificationBell: React.FC = () => {
               <li key={n.id}>
                 <button type="button" className={`nb-item${n.read ? " is-read" : ""}`} onClick={() => openItem(n)}>
                   <span className={`nb-icon ${n.tone}`}>
-                    <img src={n.icon} alt="" aria-hidden="true" width={18} height={18} />
+                    {/* Masked glyph: takes its colour from the tone (currentColor) */}
+                    <span
+                      className="nb-glyph"
+                      aria-hidden="true"
+                      style={{
+                        WebkitMaskImage: `url(${n.icon})`,
+                        maskImage: `url(${n.icon})`,
+                      }}
+                    />
                   </span>
                   <span className="nb-text">
                     <span className="nb-title">{n.count} · {n.title}</span>
@@ -118,6 +126,23 @@ const NotificationBell: React.FC = () => {
 };
 
 /* ---------- Navigation Search Modal ---------- */
+
+/** Sidebar icons are <img> files. Draw them as a CSS mask so they take the row's text colour exactly. */
+const renderNavIcon = (icon: React.ReactNode): React.ReactNode => {
+  if (React.isValidElement(icon)) {
+    const src = (icon.props as { src?: unknown }).src;
+    if (typeof src === "string") {
+      return (
+        <span
+          className="sm-nav-glyph"
+          aria-hidden="true"
+          style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }}
+        />
+      );
+    }
+  }
+  return icon; // lucide / inline SVG icons already use currentColor
+};
 
 const NavigationSearch: React.FC<{
   open: boolean;
@@ -198,7 +223,7 @@ const NavigationSearch: React.FC<{
               className={({ isActive }) => `sm-nav-result${isActive ? " is-active" : ""}`}
               onClick={onClose}
             >
-              <span className="sm-nav-result-icon">{item.icon}</span>
+              <span className="sm-nav-result-icon">{renderNavIcon(item.icon)}</span>
 
               <span className="sm-nav-result-label">{item.label}</span>
 
@@ -217,7 +242,7 @@ const NavigationSearch: React.FC<{
               className={({ isActive }) => `sm-nav-result${isActive ? " is-active" : ""}`}
               onClick={onClose}
             >
-              <span className="sm-nav-result-icon">{item.icon}</span>
+              <span className="sm-nav-result-icon">{renderNavIcon(item.icon)}</span>
 
               <span className="sm-nav-result-label">{item.label}</span>
             </NavLink>
@@ -309,12 +334,6 @@ export default function TopBar(): React.JSX.Element {
     </header>
   );
 }
-
-/* ---------- Styles (top bar + notifications + search modal) ----------
- * Every colour comes from the theme variables defined in AdminWorkspace.tsx
- * (--card, --line, --text, --muted, --green, --hover ...).
- * All top bar specific light + dark rules live here.
- */
 const css = `
 .sm-topbar{display:flex;align-items:center;gap:13px;padding:4px var(--pad-x);background:var(--card);border-bottom:1px solid var(--line);height:58px;flex:none;color:var(--text)}
 .sm-search{display:flex;align-items:center;gap:11px;width:480px;max-width:100%;flex:0 1 480px;min-width:0;padding:0 13px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--muted);cursor:pointer}
@@ -324,15 +343,12 @@ const css = `
 .sm-search kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:2px 8px;background:var(--card);color:var(--muted);flex:none}
 .sm-topbar-actions{margin-left:auto;display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);color:var(--muted);flex:none}
 
-/* top bar avatar colours */
 .sm-app .sm-topbar .sm-avatar{background:#0b4b1b;color:#b9f1be}
-
-/* icon buttons: rounded box on hover */
 .sm-app .sm-icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--muted);transition:background .15s,color .15s}
 .sm-app .sm-icon-btn:hover{background:var(--hover);color:var(--text)}
 .sm-app .sm-icon-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 
-/* notifications (bell + dropdown) */
+
 .sm-app .nb-wrap{position:relative;display:inline-flex}
 .sm-app .nb-btn{position:relative;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:transparent;color:var(--muted)}
 .sm-app .nb-btn:hover,.sm-app .nb-btn.is-open{background:var(--hover);color:var(--text)}
@@ -348,12 +364,51 @@ const css = `
 .sm-app .nb-mark:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
 
 .sm-app .nb-list{list-style:none;margin:0;padding:0;overflow-y:auto}
+
+/* slim scrollbars: notifications list + search results */
+.sm-app .nb-list,
+.sm-nav-results{
+  scrollbar-width:thin;                              /* Firefox + new Chrome */
+  scrollbar-color:var(--line) transparent;
+}
+.sm-app .nb-list::-webkit-scrollbar,
+.sm-nav-results::-webkit-scrollbar{width:6px}
+.sm-app .nb-list::-webkit-scrollbar-track,
+.sm-nav-results::-webkit-scrollbar-track{background:transparent}
+.sm-app .nb-list::-webkit-scrollbar-thumb,
+.sm-nav-results::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.sm-app .nb-list::-webkit-scrollbar-thumb:hover,
+.sm-nav-results::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+/* remove the up/down arrow buttons */
+.sm-app .nb-list::-webkit-scrollbar-button,
+.sm-nav-results::-webkit-scrollbar-button{display:none;width:0;height:0}
+
 .sm-app .nb-list li + li{border-top:1px solid var(--line)}
 .sm-app .nb-item{width:100%;display:flex;align-items:center;gap:14px;padding:14px 22px;text-align:left;color:var(--text)}
 .sm-app .nb-item:hover{background:var(--hover-soft)}
 .sm-app .nb-item:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-.sm-app .nb-icon{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
-.sm-app .nb-icon img{width:45px;height:45px;display:block;object-fit:contain}
+.sm-app .nb-icon{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+
+.sm-app .nb-glyph{
+  width:32px;height:32px;display:block;
+  background-color:currentColor;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain;
+}
+
+
+/* light theme */
+.sm-app .nb-icon.danger{background:#fde8ea;color:#c0182b}
+.sm-app .nb-icon.warn{background:#fff1cf;color:#a86a00}
+
+/* dark theme */
+html[data-theme="dark"] .sm-app .nb-icon.danger{background: #93000a;color: #ffb4ab}
+html[data-theme="dark"] .sm-app .nb-icon.warn{background: #5c3f00;color: #ffc46b}
+
+html[data-theme="dark"] .sm-app .nb-icon.danger .nb-glyph{background-color: #ffb4ab !important}
+html[data-theme="dark"] .sm-app .nb-icon.warn .nb-glyph{background-color: #ffc46b !important}
+
 .sm-app .nb-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sm-app .nb-title{font-size:clamp(15px,.9vw + .2rem,17px);font-weight:600;line-height:1.3}
 .sm-app .nb-detail{font-size:var(--fs-sm);color:var(--muted)}
@@ -364,7 +419,7 @@ const css = `
   .sm-search{flex-basis:340px}
 }
 
-/* ---------- Navigation Search Modal ---------- */
+
 .sm-nav-overlay{position:fixed;inset:0;z-index:1000;display:flex;justify-content:center;align-items:flex-start;padding:min(11vh,100px) 18px 24px;background:var(--overlay);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .sm-nav-dialog{width:min(580px,100%);max-height:min(620px,78vh);display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--text)}
 .sm-nav-search-head{height:57px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);color:var(--muted)}
@@ -377,10 +432,34 @@ const css = `
 .sm-nav-result:hover{background:var(--hover-soft)}
 .sm-nav-result.is-active{background:var(--green-soft);color:var(--green)}
 .sm-nav-result:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-.sm-nav-result-icon{width:18px;height:18px;flex:none;display:grid;place-items:center;color:var(--muted)}
+
+/* nav icons: size, full opacity, and pure white in dark mode */
+.sm-nav-result-icon{width:20px;height:20px;flex:none;display:grid;place-items:center;color:var(--text)}
+.sm-nav-result-icon,
+.sm-nav-result-icon *{opacity:1!important;visibility:visible!important}
+.sm-nav-result-icon > *{
+  display:block;
+  width:18px;height:18px;min-width:18px;min-height:18px;
+  max-width:none;max-height:none;
+}
+.sm-nav-glyph,
+.sm-nav-result-icon [style*="mask"]{
+  background-color:currentColor!important;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain;
+}
+
+/* dark mode: every inactive icon becomes pure white, whatever it is (img, svg or mask) */
+html[data-theme="dark"] .sm-nav-result:not(.is-active) .sm-nav-result-icon{color:#fff}
+html[data-theme="dark"] .sm-nav-result:not(.is-active) .sm-nav-result-icon > *{
+  filter:brightness(0) invert(1)!important;
+}
+
+/* active row stays green */
 .sm-nav-result.is-active .sm-nav-result-icon{color:var(--green)}
-.sm-nav-result-icon img{max-width:20px;max-height:20px;object-fit:contain}
-html[data-theme="dark"] .sm-nav-result-icon img{filter:brightness(0) invert(1);opacity:.85}
+html[data-theme="dark"] .sm-nav-result.is-active .sm-nav-result-icon > *{filter:none!important}
+
 .sm-nav-result-label{flex:1;min-width:0}
 .sm-nav-result .sm-badge{margin-left:auto}
 .sm-nav-result-divider{height:1px;background:var(--line);margin:10px}
@@ -391,9 +470,7 @@ html[data-theme="dark"] .sm-nav-result-icon img{filter:brightness(0) invert(1);o
   .sm-nav-dialog{max-height:80vh}
 }
 
-/* =====================================================================
-   DARK THEME: top bar specific overrides (moved from AdminWorkspace.tsx)
-   ===================================================================== */
+
 html[data-theme="dark"] .sm-app .sm-topbar{
   background:var(--card)!important;
   color:var(--text);
