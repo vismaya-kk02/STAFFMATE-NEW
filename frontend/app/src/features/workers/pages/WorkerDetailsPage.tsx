@@ -2507,6 +2507,15 @@ export default function WorkersPage(): React.JSX.Element {
  * components/WorkerFilters.tsx. Colours use the theme variables from AdminWorkspace.
  */
 const css = `
+
+.wk-enter button,.wk-enter input,.wk-enter select,.wk-enter textarea,
+.tm-overlay button,.tm-overlay input,.tm-overlay select,.tm-overlay textarea,
+.ci-overlay button,.ci-overlay input,.ci-overlay select,.ci-overlay textarea,
+.tk-overlay button,.tk-overlay input,.tk-overlay select,.tk-overlay textarea,
+.sp-modal-overlay button,.sp-modal-overlay input,.sp-modal-overlay select,.sp-modal-overlay textarea,
+.ud-overlay button,.ud-overlay input,.ud-overlay select,.ud-overlay textarea,
+.am-overlay button,.am-overlay input,.am-overlay select,.am-overlay textarea{font-family:inherit}
+
 /* smooth page-in (list and worker profile) */
 .wk-enter{animation:wk-in .22s ease-out both}
 @keyframes wk-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -2542,6 +2551,19 @@ const css = `
 /* status pills used by the table and the detail page */
 .sm-pill.info{background:#e3ecfb;color:#2c55b8}
 .sm-pill.muted{background:var(--hover);color:var(--muted)}
+.sm-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.sm-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.sm-pill.ok{background:var(--green-soft);color:var(--green)}
+.sm-pill.bad{background:var(--danger-bg);color:var(--danger)}
+.sm-pill.warn{background:var(--warn-pill-bg);color:var(--warn-pill-text)}
+.sm-btn-sm{height:34px;padding:0 14px;font-size:var(--fs-sm)}
+.sm-table-wrap{overflow-x:auto}
+.sm-table{width:100%;min-width:520px;border-collapse:collapse;text-align:left}
+.sm-table th{font-size:14px;font-weight:500;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line)}
+.sm-table td{padding:12px 8px;font-size:var(--fs-base);color:var(--text);border-bottom:1px solid var(--line);vertical-align:middle}
+.sm-table tr:last-child td{border-bottom:0}
+.sm-table strong{display:block;font-size:var(--fs-base);font-weight:600;color:var(--text)}
+.sm-table small{display:block;font-size:var(--fs-sm);color:var(--muted)}
 html[data-theme="dark"] .sm-pill.info{background:#1f3350;color:#9db8ff}
 
 .wk-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;margin-bottom:12px;border-radius:10px;background:var(--green-soft);color:var(--green);font-size:13.5px}
@@ -2564,14 +2586,14 @@ html[data-theme="dark"] .sm-pill.info{background:#1f3350;color:#9db8ff}
 .wd-head .sm-btn:hover{border-color: #dcdcd9 !important}
 .wd-head .sm-btn:focus-visible{outline:2px solid var(--green,#167538);outline-offset:2px}
 
-.wd-sum{display:grid;grid-template-columns:1.55fr 1fr 1.1fr 1fr 1.2fr 1fr 1fr;padding:0;margin-bottom:10px;overflow:hidden}
+.wd-sum{display:grid;grid-template-columns:1.55fr 1.1fr 1.05fr .95fr 1.5fr 1.1fr .95fr;padding:0;margin-bottom:10px;overflow:hidden}
 .wd-sum>div{padding:10px 12px 11px;border-left:1px solid var(--line);min-width:0}
 .wd-sum>div:first-child{border-left:0}
 .wd-k{font-size:13px;color:var(--muted);line-height:1.3}
 .wd-v{margin-top:5px;font-size:12.5px}
 .wd-strong{font-size:14px;font-weight:600;line-height:1.3;color:var(--text)}
-.wd-pill::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:middle}
-.wd-pill{font-size:13px;font-weight:600;padding:2px 9px}
+.wd-pill{display:inline-flex;align-items:center;max-width:100%;white-space:nowrap;font-size:13px;font-weight:600;padding:2px 9px;line-height:1.5}
+.wd-pill::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}
 
 .wd-life{padding:10px 16px 12px;margin-bottom:10px}
 .wd-life-title{font-size:14px;color:var(--muted);margin-bottom:8px}
@@ -2659,6 +2681,16 @@ html[data-theme="dark"] .wd-panel-head .sm-btn:focus-visible{
 .wd-pending b{font-weight:600}
 .wd-pending.is-danger{background:var(--danger-bg);color:var(--danger)}
 
+/* Dark mode: recolor the <img> icon to #ffd98a.
+   The SVG is used as a mask over a solid background color, so the color is exact.
+   object-position pushes the original image out of the box so only the colored mask shows. */
+html[data-theme="dark"] .wd-pending > img[src$="pending_actions.svg"]{
+  object-position:-9999px 0;
+  background-color:#ffd98a;
+  -webkit-mask:url("/images/pending_actions.svg") center / contain no-repeat;
+  mask:url("/images/pending_actions.svg") center / contain no-repeat;
+}
+
 /* Coordinator interest note (blue card under the pending action bar) */
 .wd-interest{display:flex;align-items:center;gap:12px;margin-top:12px;padding:9px 14px;border-radius:8px;background:#d3eef6;color:#0b3a4a;font-size:14px;line-height:1.4}
 .wd-interest svg{flex:none}
@@ -2693,7 +2725,7 @@ html[data-theme="dark"] .wd-departure{background:#4a3414;color:#ffd9a0}
 .tm-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--overlay);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .tm-dialog{width:100%;max-width:620px;padding:18px 22px 18px;border-radius:14px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);max-height:calc(100vh - 56px);overflow-y:auto}
 .tm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.tm-head h2{margin:0;font-size:16px;font-weight:600;color:var(--text)}
+.tm-head h2{margin:0;font-size:18px;font-weight:600;color:var(--text)}
 .tm-close{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text,#202820);cursor:pointer;transition:background .15s,color .15s}
 .tm-close svg{width:18px;height:18px}
 .tm-close:hover{background:rgba(0,0,0,.06)}
@@ -2702,16 +2734,16 @@ html[data-theme="dark"] .tm-close{background:rgba(255,255,255,.1)!important;colo
 html[data-theme="dark"] .tm-close:hover{background:rgba(255,255,255,.16)!important}
 .tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:10px}
 .tm-wide{grid-column:1/-1}
-.tm-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.tm-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .tm-field b{font-weight:500}
 .tm-field input,.tm-select select{width:100%;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);font:inherit;font-size:13px;color:var(--text)}
 .tm-field input:focus,.tm-select select:focus{outline:2px solid var(--green);outline-offset:-1px}
 .tm-select{position:relative;display:block}
 .tm-select select{appearance:none;padding-right:30px}
 .tm-select svg{position:absolute;right:9px;top:8px;width:15px;height:15px;pointer-events:none;color:var(--muted)}
-.tm-note{margin:0 0 12px;font-size:12px;line-height:1.5;color:var(--muted)}
+.tm-note{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}
 .tm-note strong{color:var(--text);font-weight:600}
-.tm-submit{height:32px;padding:0 14px;font-size:14px;font-weight:500;border-radius:8px;border:none}
+.tm-submit{height:36px;padding:0 14px;font-size:14px;font-weight:600;border-radius:8px;border:none}
 .tm-submit:disabled{opacity:.5;cursor:default}
 @media (max-width:640px){
   .tm-grid{grid-template-columns:1fr}
@@ -2722,7 +2754,7 @@ html[data-theme="dark"] .tm-close:hover{background:rgba(255,255,255,.16)!importa
 .tr-dialog .tm-head{margin-bottom:20px}
 .tr-dialog .tm-head h2{font-size:18px}
 .tr-dialog .tm-field{font-size:13px;gap:7px}
-.tr-dialog .tm-field input,.tr-dialog .tm-select select{height:38px;font-size:13px;padding:0 12px;border-radius:9px}
+.tr-dialog .tm-field input,.tr-dialog .tm-select select{height:38px;font-size:14px;padding:0 12px;border-radius:9px}
 .tr-dialog .tm-select svg{top:12px}
 .tr-dialog .tm-grid{gap:12px 18px;margin-bottom:18px}
 .tr-dialog .tm-submit{height:36px;padding:0 18px;font-size:14px;font-weight:600;border-radius:9px;border:none}
@@ -2735,13 +2767,13 @@ html[data-theme="dark"] .tm-close:hover{background:rgba(255,255,255,.16)!importa
 .dns-dialog .tm-field{font-size:13px;gap:10px}
 .dns-dialog .tm-field input{height:40px;font-size:13px;padding:0 18px;border-radius:10px}
 .dns-dialog .tm-note{font-size:13px;line-height:1.5;margin-bottom:14px}
-.dns-dialog .tm-submit{height:40px;padding:0 14px;font-size:13px;font-weight:550;border-radius:10px}
+.dns-dialog .tm-submit{height:36px;padding:0 14px;font-size:14px;font-weight:600;border-radius:10px}
 @media (max-width:1100px){
   .dns-dialog{padding:24px 24px 26px}
   .dns-dialog .tm-grid{grid-template-columns:1fr}
-  .dns-dialog .tm-head h2{font-size:20px}
+  .dns-dialog .tm-head h2{font-size:18px}
   .dns-dialog .tm-field,.dns-dialog .tm-note{font-size:14px}
-  .dns-dialog .tm-field input,.dns-dialog .tm-submit{height:40px;font-size:15px}
+  .dns-dialog .tm-field input,.dns-dialog .tm-submit{height:40px;font-size:14px}
 }
 
 /* slim rounded scrollbar inside the dialogs */
@@ -3036,4 +3068,24 @@ background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
 }
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *,
+.wk-enter,
+.wk-enter *,
+.tm-overlay,
+.tm-overlay *,
+.ci-overlay,
+.ci-overlay *,
+.tk-overlay,
+.tk-overlay *,
+.sp-modal-overlay,
+.sp-modal-overlay *,
+.ud-overlay,
+.ud-overlay *,
+.am-overlay,
+.am-overlay *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
 `;

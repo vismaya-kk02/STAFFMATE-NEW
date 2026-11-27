@@ -343,7 +343,11 @@ const css = `
 .sm-search kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:2px 8px;background:var(--card);color:var(--muted);flex:none}
 .sm-topbar-actions{margin-left:auto;display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);color:var(--muted);flex:none}
 
-.sm-app .sm-topbar .sm-avatar{background:#0b4b1b;color:#b9f1be}
+/* top bar avatar: light theme */
+.sm-app .sm-topbar .sm-avatar{background:#cdefcb;color:#04210b}
+
+/* top bar avatar: dark theme */
+html[data-theme="dark"] .sm-app .sm-topbar .sm-avatar{background:#0b4b1b;color:#b9f1be}
 .sm-app .sm-icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--muted);transition:background .15s,color .15s}
 .sm-app .sm-icon-btn:hover{background:var(--hover);color:var(--text)}
 .sm-app .sm-icon-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}

@@ -1181,8 +1181,8 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
   justify-content: center;
 
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 
   padding: 0;
   border: none;
@@ -1296,7 +1296,7 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
 
 .sl-save-btn {
   min-width: 164px;
-  height: 42px;
+  height: 36px;
 
   padding: 0 18px;
 
@@ -1304,10 +1304,10 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
   border-radius: 9px;
 
   background: #166534;
-  color: #ffffff;
+  color: #fff !important;
 
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px !important;
   font-weight: 600;
 
   cursor: pointer;
@@ -1326,10 +1326,12 @@ html[data-theme="dark"] .sl-table .sl-next .sl-link-btn:hover {
 /* Higher specificity so global button styles can't override the green */
 .sl-modal .sl-modal-actions button.sl-save-btn {
   background: #166534 !important;
-  color: #ffffff !important;
+  color: #fff !important;
   border: none !important;
   border-radius: 9px;
   height: 36px;
+  font-size:14px !important;
+  font-weight:600 !important;
 }
 
 .sl-modal .sl-modal-actions button.sl-save-btn:hover {
@@ -1638,5 +1640,12 @@ html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
 background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
+}
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *,
+.sl-modal-overlay,
+.sl-modal-overlay *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 `;

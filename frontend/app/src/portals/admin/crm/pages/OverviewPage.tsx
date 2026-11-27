@@ -533,18 +533,13 @@ export function useDailyStatusParams(defaultProject: string) {
   return { project, setProject, date, setDate };
 }
 
-/* ---------- Styles ----------
- * Everything the Overview page needs on top of the shared styles in
- * AdminWorkspace.tsx (theme tokens, .sm-card, .sm-stat-group, .sm-table,
- * .sm-pill, .sm-btn ...). All colours come from the theme variables, so this
- * page follows the light / dark theme automatically.
- */
+
 const overviewCss = `
 /* ---- work queue ---- */
 .sm-queue{padding:0 22px;margin-bottom:19px}
 .sm-queue-head{display:flex;justify-content:space-between;align-items:center;height:67px;color:var(--muted);gap:12px}
 .sm-queue-head h3{display:flex;align-items:center;gap:11px;font-size:clamp(16px,.9vw + .3rem,18px);font-weight:600;color:var(--text)}
-.sm-queue-head span{font-size:var(--fs-base)}
+.sm-queue-head span{font-size:13px}
 .sm-queue-row{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:11px 0 16px;border-bottom:1px solid var(--line)}
 .sm-queue-row:last-child{border-bottom:0}
 .sm-queue-row svg{flex:none;color:var(--muted)}

@@ -832,12 +832,12 @@ html[data-theme="dark"] .ct-type.t-other::before{background:#e8b04a}
 
 /* modal */
 .ct-modal-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--overlay);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.ct-modal{width:100%;max-width:600px;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;padding:20px 22px 20px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.ct-modal{width:100%;max-width:600px;max-height:calc(110vh - 40px);overflow-y:auto;box-sizing:border-box;padding:20px 22px 20px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .ct-modal-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
 .ct-modal-header h2{margin:0;font-size:18px;font-weight:600;line-height:1.3;color:var(--text)}
 
 /* close button: background + hover (!important beats the app's global wildcard "modal" rule) */
-.sm-app .ct-modal-close{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:rgba(0,0,0,.06) !important;color:var(--text);cursor:pointer;transition:background-color .15s ease}
+.sm-app .ct-modal-close{display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:rgba(0,0,0,.06) !important;color:var(--text);cursor:pointer;transition:background-color .15s ease}
 .sm-app .ct-modal-close:hover{background:rgba(0,0,0,.12) !important;color:var(--text)}
 html[data-theme="dark"] .sm-app .ct-modal-close{background:rgba(255,255,255,.08) !important}
 html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,255,.16) !important;color:#fff}
@@ -854,8 +854,8 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 .ct-field select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 .ct-field input:focus,.ct-field select:focus,.ct-field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 18%,transparent)}
 
-.ct-hint{margin:8px 0 0;font-size:11.5px;line-height:1.4;color:var(--muted)}
-.ct-important-option{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--text);cursor:pointer}
+.ct-hint{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
+.ct-important-option{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--text);cursor:pointer}
 .ct-important-option input{width:18px;height:18px;margin:0;accent-color:var(--green)}
 
 .ct-modal-actions{display:flex;justify-content:flex-start;margin-top:10px}
@@ -864,9 +864,9 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 .sm-app .ct-save-btn:active{filter:brightness(.92)}
 
 /* company detail modal */
-.ct-modal.ct-modal-detail{max-width:520px;padding:20px 22px 18px}
+.ct-modal.ct-modal-detail{max-width:560px;padding:20px 22px 18px}
 .ct-modal-detail .ct-modal-header{margin-bottom:14px}
-.ct-modal-detail .ct-modal-header h2{font-size:16px}
+.ct-modal-detail .ct-modal-header h2{font-size:18px}
 .ct-detail-grid{display:grid;grid-template-columns:140px minmax(0,1fr);row-gap:8px;margin:0 0 16px;font-size:13px}
 .ct-detail-grid dt{color:var(--muted)}
 .ct-detail-grid dd{margin:0;color:var(--text);word-break:break-word}
@@ -878,11 +878,11 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 .ct-detail-people li small{font-size:12px;color:var(--muted)}
 .ct-modal-detail .ct-modal-actions{margin-top:14px}
 .ct-detail-people li{padding:0}
-.sm-app .ct-detail-person{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 6px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s ease}
+.sm-app .ct-detail-person{display:flex;flex-direction:column;gap:2px;width:100%;padding:16px 6px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s ease}
 .sm-app .ct-detail-person:hover{background:var(--hover-soft)}
 .sm-app .ct-detail-person:hover strong{color:var(--green)}
 .sm-app .ct-detail-person:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-.sm-app .ct-outline-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background-color .15s}
+.sm-app .ct-outline-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .15s}
 .sm-app .ct-outline-btn:hover{background:var(--hover-soft)}
 
 /* edit company modal */
@@ -903,7 +903,7 @@ html[data-theme="dark"] .sm-app .ct-modal-close:hover{background:rgba(255,255,25
 .sm-app .ct-modal-edit .ct-save-btn{height:36px;padding:0 14px;font-size:13px;border-radius:7px}
 
 /* edit contact modal (compact) */
-.ct-modal.ct-modal-edit.ct-modal-contact{max-width:520px;padding:20px 24px 18px}
+.ct-modal.ct-modal-edit.ct-modal-contact{max-width:600px;padding:20px 24px 18px}
 .ct-modal-contact .ct-modal-header{margin-bottom:14px}
 .ct-modal-contact .ct-modal-header h2{font-size:18px}
 .ct-modal-contact .ct-form-grid{column-gap:14px;row-gap:12px}
@@ -941,5 +941,21 @@ html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
 background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
+}
+/* ---- Font: system UI stack (SF Pro on Apple devices, Inter as fallback) ----
+   Form controls don't inherit font-family by default, so they are listed explicitly. */
+.ct-crumb,.ct-desc,.ct-tabs,.ct-panel,.ct-modal-overlay,.ct-modal,.sm-title-row,
+.ct-crumb *,.ct-tabs *,.ct-panel *,.ct-modal *,.sm-title-row *,
+.sm-app .ct-tabs button,.ct-search input,.ct-check input,
+.ct-modal button,.ct-modal input,.ct-modal select,.ct-modal textarea{
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
+}
+  /* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *,
+.ct-modal-overlay,
+.ct-modal-overlay *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 `;

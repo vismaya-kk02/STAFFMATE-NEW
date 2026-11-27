@@ -830,6 +830,20 @@ export default function AccommodationPage(): React.JSX.Element {
 }
 
 const css = `
+/* ---- Font: Inter (load it once in index.html or via @fontsource-variable/inter) ----
+   Form controls don't inherit font-family by default, so they are listed explicitly. */
+.am-crumb,.am-desc,.am-panel,.am-overlay,.am-modal,.fd-card,.fd-tabs,.fd-crumb-link,.sm-title-row,
+.am-crumb *,.am-panel *,.am-modal *,.fd-card *,.fd-tabs *,.sm-title-row *,
+.am-panel button,.am-panel input,.am-panel select,
+.am-modal button,.am-modal input,.am-modal select,
+.fd-head .fd-edit,.fd-tabs button,.fd-crumb-link{
+  font-family:"Inter","Inter Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.am-crumb,.am-panel,.fd-card,.am-modal{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
 .am-crumb{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted);margin-bottom:11px}
 .am-crumb b{color:var(--text);font-weight:600}
 .am-desc{max-width:780px}
@@ -948,10 +962,6 @@ html[data-theme="dark"] .am-row td:first-child button:hover{
   .am-form-grid{grid-template-columns:1fr}
 }
 
-
-
-
-.fd-crumb-link:hover,
 .fd-crumb-link:hover span,
 .fd-crumb-link:hover svg {
   color: #166534 !important;
@@ -1162,4 +1172,16 @@ background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
 }
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *,
+.am-overlay,
+.am-overlay *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+.am-crumb,.am-panel,.fd-card,.am-modal{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
 `;

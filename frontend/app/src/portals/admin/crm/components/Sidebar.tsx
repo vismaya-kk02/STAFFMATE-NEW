@@ -1,7 +1,6 @@
 import React from "react";
 import { NavLink as RouterLink } from "react-router-dom";
 
-/* ---------- Types ---------- */
 export interface NavItem {
   label: string;
   icon: React.ReactNode;
@@ -9,8 +8,6 @@ export interface NavItem {
   to?: string;
 }
 
-/* ---------- Icon helper ---------- */
-/** Icon drawn from an SVG file but coloured by the surrounding text colour (currentColor). */
 const navIcon = (src: string, size = 16): React.ReactNode => (
   <span
     className="sm-icon"
@@ -24,7 +21,7 @@ const navIcon = (src: string, size = 16): React.ReactNode => (
   />
 );
 
-/* ---------- Data ---------- */
+
 export const mainNav: NavItem[] = [
   { label: "Overview", icon: navIcon("/images/overview.svg"), to: "/admin" },
   { label: "Projects", icon: navIcon("/images/projects.svg"), to: "/admin/projects" },
@@ -40,7 +37,6 @@ export const secondaryNav: NavItem[] = [
   { label: "Settings", icon: navIcon("/images/settings.svg", 20), to: "/admin/settings" },
 ];
 
-/* ---------- Components ---------- */
 const SideLink: React.FC<{ item: NavItem }> = ({ item }) => {
   const inner = (
     <>
@@ -92,7 +88,6 @@ export default function Sidebar(): React.JSX.Element {
   );
 }
 
-/* ---------- Styles (sidebar only) ---------- */
 const css = `
 .sm-sidebar{width:var(--sb-w);flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .sm-logo{padding:21px 19px 16px}
@@ -103,7 +98,7 @@ const css = `
 .sm-nav-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sm-nav-item.is-active{background:var(--green-soft);color: #146c2e;font-weight:600}
 
-/* nav icons follow the label colour (masked SVG, painted with currentColor) */
+
 .sm-icon{
   display:inline-block;flex:none;
   background-color:currentColor;
@@ -111,21 +106,25 @@ const css = `
   -webkit-mask-position:center;mask-position:center;
   -webkit-mask-size:contain;mask-size:contain;
 }
-
-/* Dark mode: active sidebar navigation item */
-html[data-theme="dark"] .sm-nav-item.is-active {
-  background: var(--green-soft) !important;
-  color: #9dd5a0 !important;
-  font-weight: 600;
-}
-
 .sm-badge{margin-left:auto;flex:none;background:var(--danger-bg);color:var(--danger);font-weight:700;font-size:13px;padding:2px 9px;border-radius:999px}
 .sm-app .sm-divider{border:0;border-top:1px solid var(--line);margin:14px 5px 12px}
 .sm-user{display:flex;align-items:center;gap:11px;padding:13px 14px;border-top:1px solid var(--line)}
 .sm-user-name{font-weight:600;font-size:var(--fs-sm)}
 .sm-user-role{color:var(--muted);font-size:var(--fs-sm)}
 .sm-avatar-lg{width:38px;height:38px}
-/* dark theme: icon colours */
+.sm-app .sm-sidebar .sm-avatar{background:#cdefcb;color:#04210b}
+html[data-theme="dark"] .sm-app .sm-sidebar{
+  background:var(--card)!important;
+  color:var(--text);
+}
+html[data-theme="dark"] .sm-nav-item.is-active {
+  background: var(--green-soft) !important;
+  color: #9dd5a0 !important;
+  font-weight: 600;
+}
 html[data-theme="dark"] .sm-nav-item .sm-icon{background-color:var(--text,#e6ebe7)!important}
 html[data-theme="dark"] .sm-nav-item.is-active .sm-icon{background-color:#9dd5a0!important}
+html[data-theme="dark"] .sm-app .sm-sidebar .sm-avatar{background:#0b4b1b;color:#b9f1be}
+html[data-theme="dark"] .sm-app .sm-sidebar a img,
+html[data-theme="dark"] .sm-app .sm-sidebar button img{filter:brightness(0) invert(1);opacity:.8}
 `;

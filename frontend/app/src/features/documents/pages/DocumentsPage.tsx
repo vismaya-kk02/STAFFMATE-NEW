@@ -653,4 +653,9 @@ background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
 }
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
 `;

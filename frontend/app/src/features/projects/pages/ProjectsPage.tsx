@@ -3630,7 +3630,6 @@ html[data-theme="dark"] .pd-panel-head .sm-btn:focus-visible{
 /* ---- Statistics: clickable project names in "Projects compared with the company" ---- */
 .st-proj-link{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .st-proj-link:hover strong{color:var(--green,#1a6b2f)}
-.st-proj-link.is-current strong{color:var(--green,#1a6b2f)}
 .st-proj-link:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:3px;border-radius:4px}
 
 /* ---- Project detail: white icons on the action buttons in dark mode ---- */
@@ -3680,9 +3679,16 @@ background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
 }
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *,
+.sm-app button,
+.sm-app input,
+.sm-app select,
+.sm-app textarea{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
 `;
-
-
 
 /* ---------- Exported page: clicking a worker name opens the Workers page at the top ---------- */
 /** Resets the window and any scrolled container (the app shell may scroll inside <main>, not the window). */

@@ -2179,7 +2179,7 @@ html[data-theme="dark"] .tk-modal::-webkit-scrollbar-thumb{
 
 /* ---- Kill global wildcard hover/background rules inside the Tasks modals ---- */
 /* The app's global dark-theme rules match any class containing "modal", "row",
-   "task", "box" etc., so they leak onto these modals. These overrides win. */
+   "box" etc., so they leak onto these modals. These overrides win. */
 
 /* The card itself: fixed background, no hover change */
 html[data-theme="dark"] .tk-modal,
@@ -2223,6 +2223,14 @@ html[data-theme="dark"] .tk-modal-close {
 html[data-theme="dark"] .tk-modal-close:hover {
   background: rgba(255, 255, 255, 0.15) !important;
 }
+
+/* ---- Task rows: dark hover (moved here from the global AdminWorkspace rule) ---- */
+html[data-theme="dark"] .tk-row:hover,
+html[data-theme="dark"] .tk-row:focus-visible {
+  background-color: var(--hover-soft) !important;
+  color: var(--text);
+}
+
 /* Dark theme: no hover background behind the page heading + description */
 html[data-theme="dark"] .sm-app .sm-title-row,
 html[data-theme="dark"] .sm-app .sm-title-row:hover,
@@ -2233,5 +2241,12 @@ html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
 background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
+}
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *,
+.tk-modal-overlay,
+.tk-modal-overlay *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 `;

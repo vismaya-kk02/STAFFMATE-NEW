@@ -314,10 +314,32 @@ const css = `
 .st-center{text-align:center}
 .st-right{text-align:right}
 
-.st-link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--green);cursor:pointer}
-.st-link:hover{text-decoration:underline}
-.st-link:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+.st-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:7px 14px;              /* padding is always there, so the text doesn't shift on hover */
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  font-size:12px !important;
+  font-weight:600;
+  line-height:1;
+  color:var(--green);
+  cursor:pointer;
+  transition:background-color .15s ease, color .15s ease;
+}
+.st-link:hover{
+  background:var(--green-soft);
+}
+.st-link:focus-visible{
+  outline:2px solid var(--green);
+  outline-offset:2px;
+}
 
+/* dark mode: lighter green text, soft dark-green pill */
+html[data-theme="dark"] .st-link{color:#79c995}
+html[data-theme="dark"] .st-link:hover{background:rgba(121,201,149,.14)}
 .st-note{margin:14px 13px 0;color:var(--muted);font-size:17px;line-height:1.5}
 
 .st-company{padding:22px 30px}
@@ -371,5 +393,10 @@ html[data-theme="dark"] .sm-app .sm-title-row .pj-desc:hover{
 background:transparent !important;
 background-color:transparent !important;
 box-shadow:none !important;
+}
+/* ---- Font: Inter (same as the live site) ---- */
+.sm-app,
+.sm-app *{
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 `;
