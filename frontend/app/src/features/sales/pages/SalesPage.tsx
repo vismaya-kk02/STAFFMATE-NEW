@@ -1004,10 +1004,20 @@ const css = `
   background: #eeede8;
   color: var(--muted);
 }
+  html[data-theme="dark"] .sm-pill.muted{
+  background: #324145;
+  color: #468f97;
+}
+  
 
 .sm-pill.info {
   background: #e3ecfb;
   color: #2c55b8;
+}
+
+html[data-theme="dark"] .sm-pill.info {
+  background: #3d5257;
+  color: #aac7ff;
 }
 
 .sm-link {

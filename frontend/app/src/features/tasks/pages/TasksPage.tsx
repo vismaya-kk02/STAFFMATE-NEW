@@ -1309,8 +1309,6 @@ const css = `
   margin: 0;
 }
 
-/* Status pills */
-
 .sm-pill.muted {
   background: #eeede8;
   color: var(--muted);
@@ -1320,6 +1318,16 @@ const css = `
 .sm-pill.info {
   background: #e3ecfb;
   color: #2c55b8;
+}
+
+html[data-theme="dark"] .sm-pill.muted {
+  background: #1b261f;
+  color: #c2c9bb;
+}
+
+html[data-theme="dark"] .sm-pill.info {
+  background: #273433;
+  color: #aac7ff;
 }
   /* Reduce New and In Progress status button size */
 .sm-pill {

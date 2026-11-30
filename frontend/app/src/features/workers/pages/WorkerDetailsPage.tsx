@@ -2639,7 +2639,7 @@ html[data-theme="dark"] .wd-panel-head .sm-btn:focus-visible{
 .wd-table th{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .wd-table td{white-space:nowrap;padding-top:8px;padding-bottom:8px}
 .wd-btn{margin-top:10px}
-.wd-foot{margin:8px 0 0;font-size:12.5px}
+.wd-foot{margin-left:8px !important;font-size:12.5px }
 .wd-empty{margin:4px 0;color:var(--muted);font-size:13.5px}
 
 .wd-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:60px;padding:12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--text);font-size:13px;text-align:center;cursor:pointer}
@@ -2657,7 +2657,9 @@ html[data-theme="dark"] .wd-panel-head .sm-btn:focus-visible{
 .wd-event{display:flex;flex-direction:column;gap:6px;padding:4px}
 .wd-event strong{font-size:14px;font-weight:600}
 .wd-event span{color:var(--muted);font-size:13px}
-
+.wd-v{
+width:165px;
+}
 @media (max-width:1100px){
   .wd-sum{grid-template-columns:repeat(3,1fr)}
   .wd-sum>div{border-top:1px solid var(--line)}
@@ -2681,12 +2683,12 @@ html[data-theme="dark"] .wd-panel-head .sm-btn:focus-visible{
 .wd-pending b{font-weight:600}
 .wd-pending.is-danger{background:var(--danger-bg);color:var(--danger)}
 
-/* Dark mode: recolor the <img> icon to #ffd98a.
-   The SVG is used as a mask over a solid background color, so the color is exact.
+/* Pending action icon: always the same color as the bar's text (amber for warning, red for danger).
+   The SVG is used as a mask over currentColor, so it follows .wd-pending's color in both themes.
    object-position pushes the original image out of the box so only the colored mask shows. */
-html[data-theme="dark"] .wd-pending > img[src$="pending_actions.svg"]{
+.wd-pending > img[src$="pending_actions.svg"]{
   object-position:-9999px 0;
-  background-color:#ffd98a;
+  background-color:currentColor;
   -webkit-mask:url("/images/pending_actions.svg") center / contain no-repeat;
   mask:url("/images/pending_actions.svg") center / contain no-repeat;
 }

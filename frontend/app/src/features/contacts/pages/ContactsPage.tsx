@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, Plus, Search, Star, X } from "lucide-react";
 
-/* ---------- Types ---------- */
-
 type PersonCategory =
   | "Staffmate"
   | "Clients & Factories"
@@ -67,8 +65,6 @@ interface CompanyForm {
 }
 
 type View = "people" | "companies";
-
-/* ---------- Data ---------- */
 
 const INITIAL_CONTACTS: Contact[] = [
   { id: 1, name: "Jana Kollárová", role: "Coordinator", organisation: "Staffmate s. r. o.", category: "Staffmate", phone: "+421 900 111 222", email: "jana.k@staffmate.sk", linked: null, important: true, notes: "" },
@@ -134,7 +130,6 @@ const EMPTY_COMPANY: CompanyForm = {
   name: "", type: "Client / Factory", companyId: "", taxId: "", vatId: "", address: "", website: "", notes: "",
 };
 
-/** Where a contact's "Linked" item opens: projects for clients, facilities for accommodation. */
 const linkedPath = (c: { category: PersonCategory; linked: string | null }): string | null => {
   if (!c.linked) return null;
   if (c.category === "Clients & Factories") return `/admin/projects?detail=${encodeURIComponent(c.linked)}`;
@@ -145,13 +140,10 @@ const linkedPath = (c: { category: PersonCategory; linked: string | null }): str
 const typeClass = (t: CompanyType) =>
   t === "Client / Factory" ? "t-client" : t === "Accommodation partner" ? "t-accom" : t === "Staffmate" ? "t-staff" : "t-other";
 
-/* ---------- Page ---------- */
-
 export default function ContactsPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [view, setView] = useState<View>("people");
 
-  /* people */
   const [contacts, setContacts] = useState<Contact[]>(INITIAL_CONTACTS);
   const [peopleTab, setPeopleTab] = useState<PeopleTab>("All");
   const [peopleQuery, setPeopleQuery] = useState("");
@@ -160,7 +152,6 @@ export default function ContactsPage(): React.JSX.Element {
   const [selectedContactId, setSelectedContactId] = useState<number | null>(null);
   const [contactForm, setContactForm] = useState<ContactForm>(EMPTY_CONTACT);
 
-  /* companies */
   const [companies, setCompanies] = useState<Company[]>(INITIAL_COMPANIES);
   const [companyTab, setCompanyTab] = useState<CompanyTab>("All");
   const [companyQuery, setCompanyQuery] = useState("");
@@ -188,8 +179,6 @@ export default function ContactsPage(): React.JSX.Element {
     return () => document.removeEventListener("keydown", onKey);
   }, [modalOpen]);
 
-  /* ---------- filters ---------- */
-
   const peopleRows = useMemo(() => {
     const q = peopleQuery.trim().toLowerCase();
     return contacts
@@ -204,8 +193,6 @@ export default function ContactsPage(): React.JSX.Element {
       .filter((c) => companyTab === "All" || c.type === TAB_TO_TYPE[companyTab])
       .filter((c) => !q || c.name.toLowerCase().includes(q) || c.vatId.toLowerCase().includes(q) || c.companyId.includes(q));
   }, [companies, companyTab, companyQuery]);
-
-  /* ---------- people actions ---------- */
 
   const onContactChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -265,8 +252,6 @@ export default function ContactsPage(): React.JSX.Element {
     );
     closeModals();
   };
-
-  /* ---------- company actions ---------- */
 
   const onCompanyChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -360,7 +345,6 @@ export default function ContactsPage(): React.JSX.Element {
         </button>
       </div>
 
-      {/* People / Companies */}
       <div className="ct-tabs ct-tabs-main" role="tablist" aria-label="Contact type">
         {(["people", "companies"] as View[]).map((v) => (
           <button
@@ -376,7 +360,6 @@ export default function ContactsPage(): React.JSX.Element {
         ))}
       </div>
 
-      {/* Category tabs */}
       <div className="ct-tabs ct-tabs-sub" role="tablist" aria-label="Category">
         {view === "people"
           ? PEOPLE_TABS.map((t) => (
@@ -393,7 +376,6 @@ export default function ContactsPage(): React.JSX.Element {
             ))}
       </div>
 
-      {/* PEOPLE TABLE */}
       {view === "people" && (
         <section className="sm-card ct-panel">
           <div className="ct-toolbar">
@@ -487,7 +469,6 @@ export default function ContactsPage(): React.JSX.Element {
         </section>
       )}
 
-      {/* COMPANIES TABLE */}
       {view === "companies" && (
         <section className="sm-card ct-panel">
           <div className="ct-toolbar">
@@ -540,7 +521,6 @@ export default function ContactsPage(): React.JSX.Element {
         </section>
       )}
 
-      {/* COMPANY DETAIL MODAL */}
       {detailCompany && (
         <div className="ct-modal-overlay" onMouseDown={onOverlayDown}>
           <div className="ct-modal ct-modal-detail" role="dialog" aria-modal="true" aria-labelledby="ct-detail-title">
@@ -760,7 +740,6 @@ export default function ContactsPage(): React.JSX.Element {
   );
 }
 
-/* ---------- CSS (all colours come from the theme variables, so light + dark both work) ---------- */
 
 const css = `
 .ct-crumb{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--muted);margin-bottom:12px}
@@ -768,7 +747,6 @@ const css = `
 .ct-crumb b{color:var(--text);font-weight:600}
 .ct-desc{max-width:960px;font-size:var(--fs-base);line-height:1.5;color:var(--muted)}
 
-/* tabs */
 .sm-app .ct-tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .sm-app .ct-tabs::-webkit-scrollbar{display:none}
 .sm-app .ct-tabs button{flex:none;padding:12px 16px;font-size:var(--fs-base);color:var(--muted);white-space:nowrap;background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .2s ease,border-color .2s ease}
@@ -778,7 +756,6 @@ const css = `
 .sm-app .ct-tabs-main button{font-size:calc(var(--fs-base) + 1px)}
 .sm-app .ct-tabs-sub{margin-bottom:18px}
 
-/* panel + toolbar */
 .ct-panel{padding:0 0 10px;margin-bottom:16px}
 .ct-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:26px 26px 12px}
 .ct-search{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--muted);max-width:100%}
@@ -789,7 +766,6 @@ const css = `
 .ct-check{display:flex;align-items:center;gap:10px;font-size:var(--fs-base);cursor:pointer;color:var(--text)}
 .ct-check input{width:20px;height:20px;accent-color:var(--green)}
 
-/* tables */
 .ct-table{min-width:1000px}
 .ct-table th{font-size:var(--fs-sm);font-weight:500;color:var(--muted);padding:16px 16px 14px;white-space:nowrap;text-align:left}
 .ct-table td{padding:13px 16px;font-size:var(--fs-base);white-space:nowrap;color:var(--text);border-top:1px solid var(--line)}
@@ -799,7 +775,6 @@ const css = `
 .sm-app .ct-company-name{font-weight:700}
 .ct-none{padding:30px 26px!important;color:var(--muted)!important}
 
-/* People table: column widths matched to the design (Name … Important) */
 .ct-table-people{width:100%;table-layout:auto}
 .ct-table-people th:nth-child(1){width:13.5%}
 .ct-table-people th:nth-child(2){width:11%}
@@ -814,11 +789,9 @@ const css = `
 .sm-app .ct-name-button:hover{color:var(--green)}
 
 .sm-app .ct-star{display:inline-grid;place-items:center;min-width:22px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:transform .15s ease,color .15s ease}
-.sm-app .ct-star:hover{transform:scale(1.12)}
 .sm-app .ct-star.is-on{color:#a16207}
 .sm-app .ct-star.is-on svg{fill:#fbbf24}
 
-/* type dot */
 .ct-type{display:inline-flex;align-items:center;gap:8px}
 .ct-type::before{content:"";width:6px;height:6px;border-radius:50%;background:#6b6b66}
 .ct-type.t-client::before{background:#1b6b2f}

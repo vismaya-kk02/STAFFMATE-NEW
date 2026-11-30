@@ -320,8 +320,6 @@ export default function DocumentsPage(): React.JSX.Element {
     },
   ];
 
-  /* ---------- Filter Fields ---------- */
-
   const filterFields: [
     string,
     string,
@@ -339,33 +337,21 @@ export default function DocumentsPage(): React.JSX.Element {
     ],
   ];
 
-  /* ---------- Table Column Configuration ---------- */
-
-  // Based on your screenshots:
-  // Missing and Pending Verification = 6 columns.
-  // Held, Expiring Soon and other tabs = 9 columns.
-
   const showExtraColumns =
     tab !== "Missing" &&
     tab !== "Pending Verification";
 
   const totalColumns = showExtraColumns ? 9 : 6;
 
-  /* ---------- UI ---------- */
-
   return (
     <>
       <style>{css}</style>
-
-      {/* Breadcrumb */}
 
       <nav className="dc-crumb" aria-label="Breadcrumb">
         <Link to="/admin">Home</Link>
         <ChevronRight size={14} />
         <b>Documents &amp; Alerts</b>
       </nav>
-
-      {/* Page Header */}
 
       <div className="sm-title-row">
         <div>
@@ -377,8 +363,6 @@ export default function DocumentsPage(): React.JSX.Element {
           </p>
         </div>
       </div>
-
-      {/* Tabs */}
 
       <div className="dc-tabs" role="tablist">
         {TABS.map((t) => (
@@ -393,8 +377,6 @@ export default function DocumentsPage(): React.JSX.Element {
           </button>
         ))}
       </div>
-
-      {/* Clickable Statistics Cards */}
 
       <section
         className="sm-card sm-stat-group"
@@ -455,8 +437,6 @@ export default function DocumentsPage(): React.JSX.Element {
           </button>
         </div>
 
-        {/* Filters Panel */}
-
         {showFilters && (
           <div className="dc-filters">
             <div className="dc-filters-grid">
@@ -489,8 +469,6 @@ export default function DocumentsPage(): React.JSX.Element {
             </div>
           </div>
         )}
-
-        {/* Documents Table */}
 
         <div className="sm-table-wrap">
           <table className="sm-table dc-table">
@@ -585,8 +563,6 @@ export default function DocumentsPage(): React.JSX.Element {
   );
 }
 
-/* ---------- Original CSS (Unchanged) ---------- */
-
 const css = `
 
 .dc-crumb{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted);margin-bottom:11px}
@@ -609,8 +585,6 @@ const css = `
 .dc-table tbody tr:hover{background: #faf9f6}
 .dc-none{padding:34px 18px!important;color:var(--muted)}
 
-/* ---- Compact sizing (smaller cards and fonts) ---- */
-
 .dc-crumb{font-size:13px;margin-bottom:8px}
 .dc-desc{font-size:14px;line-height:1.45}
 .dc-tabs{margin-bottom:12px}
@@ -629,8 +603,6 @@ const css = `
 .dc-table .sm-pill{font-size:12.5px;padding:2px 10px}
 .dc-none{padding:22px 18px!important;font-size:13.5px}
 
-/* ---- Filters panel ---- */
-
 .dc-btn-on{background: #f1f0eb !important}
 .dc-filters{margin:4px 16px 12px;padding:12px 14px 14px;border:1px solid var(--line);border-radius:10px;background:#faf9f6}
 .dc-filters-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
@@ -642,7 +614,6 @@ const css = `
 .dc-select svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text)}
 @media (max-width:900px){.dc-filters-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.dc-filters-grid{grid-template-columns:1fr}}
-/* Dark theme: no hover background behind the page heading + description */
 html[data-theme="dark"] .sm-app .sm-title-row,
 html[data-theme="dark"] .sm-app .sm-title-row:hover,
 html[data-theme="dark"] .sm-app .sm-title-row > div,
