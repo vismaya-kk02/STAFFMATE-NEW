@@ -68,7 +68,7 @@ const classifyElement = (el: HTMLElement): SurfaceKind | null => {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
 
- 
+
   if (r >= 235 && g >= 200 && g <= 240 && Math.abs(g - b) <= 14 && r - g >= 12) return "danger";
   if (r >= 240 && g >= 222 && b >= 185 && b <= 228 && r - b >= 24 && g - b >= 8) return "warn";
   if (min >= 205 && max - min <= 24) return "neutral";
@@ -208,7 +208,7 @@ button, input, select, textarea{font-family:inherit}
 .sm-title-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 20px;margin-bottom:21px}
 .sm-title-text{flex:1 1 380px;min-width:0}
 .sm-title-row h1{font-size:clamp(24px,1.6vw + .5rem,24px);font-weight:600;letter-spacing:-.4px}
-.sm-title-row p{margin-top:5px;font-size:var(--fs-base);color:var(--muted)}
+.sm-title-row p{margin-top:5px;font-size:var(--fs-base);color: #fff;}
 .sm-title-row p b{color:var(--muted);white-space:nowrap}
 .sm-title-actions{display:flex;gap:11px;flex:none}
 .sm-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;flex:none;white-space:nowrap}
@@ -358,4 +358,33 @@ html[data-theme="dark"] :is(button, a)[class*="secondary"]{
   color:var(--text);
   border-color:var(--line);
 }
+
+/* ---- "As of date" dialog (AsOfDateDialog.tsx) ---- */
+.MuiPaper-root.asof-paper{width:min(680px,92vw);border-radius:16px;background-color:var(--card);background-image:none;color:var(--text)}
+html[data-theme="dark"] .MuiPaper-root.asof-paper{border:1px solid var(--line);color-scheme:dark}
+.MuiBackdrop-root.asof-backdrop{background-color:rgba(15,23,20,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+.asof-head{display:flex;justify-content:space-between;align-items:center;padding:24px 24px 12px}
+.asof-title{margin:0;font-size:18px;font-weight:600;color:var(--text)}
+.MuiButtonBase-root.asof-close{width:36px;height:36px;padding:0;border-radius:8px;color:var(--text);background:rgba(0,0,0,.05);transition:background-color .15s ease}
+.MuiButtonBase-root.asof-close:hover{background:rgba(0,0,0,.1)}
+.MuiButtonBase-root.asof-close:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+html[data-theme="dark"] .MuiButtonBase-root.asof-close{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .MuiButtonBase-root.asof-close:hover{background:rgba(255,255,255,.18)}
+
+.asof-content{padding:8px 24px 24px}
+.asof-label{display:block;margin-bottom:6px;font-size:13px;color:#3c3c3c}
+html[data-theme="dark"] .asof-label{color:#c2c9bb}
+.asof-field .MuiOutlinedInput-root{border-radius:8px;background-color:#fff}
+.asof-field .MuiInputBase-input{font-size:13px;padding:10.5px 12px}
+html[data-theme="dark"] .asof-field .MuiOutlinedInput-root{background-color:var(--surface-2);color:var(--text)}
+html[data-theme="dark"] .asof-field .MuiOutlinedInput-notchedOutline{border-color:var(--line)}
+html[data-theme="dark"] .asof-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline{border-color:var(--green)}
+.asof-body{margin:16px 0 0;font-size:13px;line-height:1.6;color:#6b6b6b}
+html[data-theme="dark"] .asof-body{color:var(--muted)}
+.asof-actions{margin-top:16px}
+.MuiButton-root.asof-apply{padding:6px 20px;border-radius:8px;font-size:14px;font-weight:600;text-transform:none;background-color:#14632c;color:#fff;box-shadow:none}
+.MuiButton-root.asof-apply:hover{background-color:#0f4f23}
+html[data-theme="dark"] .MuiButton-root.asof-apply{background-color:var(--green);color:#08390f}
+html[data-theme="dark"] .MuiButton-root.asof-apply:hover{background-color:#6bbd89}
 `;

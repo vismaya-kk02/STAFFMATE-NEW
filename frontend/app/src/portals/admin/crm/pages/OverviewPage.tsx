@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
-  Factory, Building2, CircleCheck, CalendarDays, UserPlus, Inbox, ChevronRight,
-  Clock, ClipboardCheck, TriangleAlert, Megaphone,
+  CalendarDays, Inbox, ChevronRight,
+  Clock, ClipboardCheck,
   CalendarClock, BookOpen,
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -715,7 +715,7 @@ html[data-theme="dark"] .sm-alert.is-warn .sm-alert-icon {
 
 /* ---- Card header icons: Projects & Assignments, Accommodation, My Tasks, Company Announcements ----
    light theme: the original SVG files
-   dark theme : exactly #e2e3db */
+   dark theme : exactly #edf2ee */
 .sm-ch .sm-ch-icon {
   display: block;
   flex: none;
@@ -729,7 +729,7 @@ html[data-theme="dark"] .sm-alert.is-warn .sm-alert-icon {
 .sm-ch .sm-chi-announcement { --icon: url(/images/company_announcement.svg); }
 
 html[data-theme="dark"] .sm-ch .sm-ch-icon {
-  background: #e2e3db !important;
+  background: #edf2ee !important;
   -webkit-mask: var(--icon) center / contain no-repeat !important;
   mask: var(--icon) center / contain no-repeat !important;
   filter: none !important;

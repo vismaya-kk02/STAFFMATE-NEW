@@ -607,7 +607,7 @@ const css = `
 .dc-filters{margin:4px 16px 12px;padding:12px 14px 14px;border:1px solid var(--line);border-radius:10px;background:#faf9f6}
 .dc-filters-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
 .dc-field{display:flex;flex-direction:column;gap:5px}
-.dc-field>span{color: #4a4a45;font-weight:500;font-size:12.5px}
+.dc-field>span{color: #e2e3db;font-weight:500;font-size:12.5px}
 .dc-select{position:relative;height:36px}
 .dc-select select{width:100%;height:36px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:7px;background: #fff;font:inherit;font-size:13.5px;color:var(--text);outline:none;box-sizing:border-box;appearance:none;-webkit-appearance:none;cursor:pointer}
 .dc-select select:focus{border-color: #166534;box-shadow:0 0 0 3px rgba(22,101,52,.15)}

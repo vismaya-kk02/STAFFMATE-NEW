@@ -943,7 +943,7 @@ html[data-theme="dark"] .am-row td:first-child button:hover{
 .am-modal-close:hover{background:#e6e5df;color:var(--text)}
 .am-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 .am-field{display:flex;flex-direction:column;gap:5px}
-.am-field>span{color:#4a4a45;font-weight:500;font-size:13px}
+.am-field>span{color: #e2e3db;font-weight:500;font-size:13px}
 .am-field>span i{font-style:normal}
 .am-field input,.am-field select{width:100%;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:14px;color:var(--text);outline:none;box-sizing:border-box}
 .am-field input::placeholder{color:#8a8a84}
@@ -1129,7 +1129,7 @@ html[data-theme="dark"] .am-modal .am-field input,
 html[data-theme="dark"] .am-modal .am-field select{
   background:#0f1a14;
   border:1px solid #2b382f;
-  color:#f2f5f3;
+  color: #f2f5f3;
 }
 html[data-theme="dark"] .am-modal .am-field input::placeholder{color:#7d8a82}
 html[data-theme="dark"] .am-modal .am-field input:focus,

@@ -13,8 +13,6 @@ import SendIcon from '@mui/icons-material/Send';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
-/* ---------- types & constants ---------- */
-
 type Yes = 'Yes' | 'No';
 
 interface WorkerForm {
@@ -64,21 +62,11 @@ const STEPS = [
 // the dropdown menus open in a portal outside the dialog, so they get their own class
 const MENU_PROPS = { className: 'aw-menu' };
 
-/* ---------- theme mode ----------
- * Single source of truth: the app's existing MUI theme.
- * - If the app uses MUI colour schemes (CSS variables), useColorScheme() knows the live scheme.
- * - Otherwise the classic theme.palette.mode is used.
- * The result is written to the dialog as data-aw-mode, and ONLY that attribute scopes dark styles.
- * Nothing here changes the app theme; clicking a step only changes `step`.
- */
 function useDialogMode(): 'light' | 'dark' {
   const theme = useTheme();
   const { colorScheme } = useColorScheme();
   return (colorScheme ?? theme.palette.mode) === 'dark' ? 'dark' : 'light';
 }
-
-/* ---------- small helpers ---------- */
-
 function Field({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
   return (
     <div className="aw-field">
@@ -120,10 +108,7 @@ interface Props {
 }
 
 export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
-  /* Close handling:
-     - controlled: parent passes `open` -> parent's value wins, and its onClose is called
-     - standalone: no `open` prop -> the dialog closes itself via internal state */
-  const [internalOpen, setInternalOpen] = useState(true);
+ const [internalOpen, setInternalOpen] = useState(true);
   const isOpen = open ?? internalOpen;
   const handleClose = () => {
     setInternalOpen(false);
@@ -134,10 +119,6 @@ export default function AddWorkerPage({ open, onClose, onSaved }: Props) {
 
   const [form, setForm] = useState<WorkerForm>(EMPTY);
   const [docs, setDocs] = useState<Record<string, File | null>>({});
-  /* Wizard step is stored PER THEME MODE, so light and dark navigate independently.
-     - both modes start on Identification (index 0)
-     - `step` is always the active mode's step; `setStep` writes only to the active mode
-     - switching theme just changes `mode`, so each mode's last step is restored untouched */
   const [stepByMode, setStepByMode] = useState<Record<'light' | 'dark', number>>({ light: 0, dark: 0 });
   const step = stepByMode[mode];
   const setStep = (next: number | ((s: number) => number)) =>
@@ -729,7 +710,7 @@ const css = `
 .aw-paper .aw-actions{padding:16px 28px;border-top:1px solid var(--aw-divider);justify-content:space-between}
 .aw-paper .aw-saved{display:flex;align-items:center;gap:6px;color:var(--aw-saved);font-size:13px}
 .aw-actions-right{display:flex;align-items:center;gap:8px}
-.aw-paper .aw-btn{font-size:13px;text-transform:none;border-radius:8px;padding:4px 16px;min-height:34px;min-width:0;line-height:1.4}
+.aw-paper .aw-btn{font-size:13px;font-weight:500;text-transform:none;border-radius:8px;padding:4px 16px;min-height:34px;min-width:0;line-height:1.4}
 .aw-paper .aw-btn-back{color:var(--aw-back-fg);font-weight:500}
 .aw-paper .aw-btn-outline{color:var(--aw-outline-fg);border-color:var(--aw-outline-border);background:var(--aw-outline-bg)}
 .aw-paper .aw-btn-primary{background:var(--aw-primary-bg);color:var(--aw-primary-fg);font-weight:var(--aw-primary-weight)}

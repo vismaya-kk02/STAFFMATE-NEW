@@ -2,9 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ChevronRight, ChevronLeft, Plus, Search, SlidersHorizontal, Columns3, Download,
-  ChevronDown, CircleCheck, ListX, Umbrella, TriangleAlert, BarChart3, CalendarX2,
-  Minimize2, ArrowRightLeft, Users, X, Factory, TrendingUp, ClipboardCheck, Pencil,
+  ChevronRight, ChevronLeft, Plus, Search, SlidersHorizontal,
+  Columns3, Download, ChevronDown, TriangleAlert, X,
 } from "lucide-react";
 
 /* ---------- Types & data ---------- */
@@ -513,7 +512,7 @@ function DailyWorkStatus({ holidayRef, onOpenWorker, initial, onConsumed }: {
   // Workers whose "not eligible" record was corrected for a given project-day ("project|day|workerId")
   const [eligibleFix, setEligibleFix] = useState<string[]>([]);
 
-  // Build the marks for a project/day, applying seeded outcomes and any saved holiday ranges that cover it.
+
   const load = (proj: string, iso: string, list: Holiday[], conf: Record<string, Confirmation> = confirmations) => {
     const hasHoliday = list.some((h) => h.project === proj && iso >= h.from && iso <= h.to);
     setMarks(buildMarks(proj, iso, list, conf));
@@ -3257,6 +3256,17 @@ html[data-theme="dark"] .st-ctl button:not(.is-active):hover{
 .st-col>span{font-size:15px;color:var(--muted);white-space:nowrap}
 .st-bar{width:100%;height:170px;display:flex;flex-direction:column;justify-content:flex-end}
 .st-w{background:#1a6b2f}
+/* ---- Statistics: "Worker-days by day" chart colors in dark mode ----
+   Higher specificity + !important so they beat the dark-surface fix in AdminWorkspace */
+html[data-theme="dark"] .st-panel .st-w,
+html[data-theme="dark"] .st-panel .st-w[data-dm-surface]{background-color:#9dd5a0!important}
+html[data-theme="dark"] .st-panel .st-dnw,
+html[data-theme="dark"] .st-panel .st-dnw[data-dm-surface]{background-color:#386371!important}
+html[data-theme="dark"] .st-panel .st-ne,
+html[data-theme="dark"] .st-panel .st-ne[data-dm-surface]{background-color:#ffb4ab!important}
+html[data-theme="dark"] .st-panel .st-unc{
+  background:repeating-linear-gradient(135deg,#0f1a14 0,#0f1a14 2px,#3a4a40 2px,#3a4a40 6px)!important;
+}
 .st-dnw{background:#3a6275}
 .st-ne{background:#b42318}
 .st-unc{background:repeating-linear-gradient(135deg,#d9d6cd 0,#d9d6cd 2px,#fff 2px,#fff 6px)}
@@ -3607,7 +3617,8 @@ html[data-theme="dark"] .pd-panel-head .sm-btn:focus-visible{
 
 /* ---- Statistics: clickable "Assigned worker-days" number ---- */
 .sm-stat-value.st-link{display:block;padding:0;border:0;background:none;text-align:left;font:inherit;font-size:26px;font-weight:600;line-height:1.1;color:inherit;cursor:pointer}
-.sm-stat-value.st-link.is-danger{color:#b42318}
+.sm-stat-value.st-link.is-danger{color: #ff8585;}
+.sm-stat-value.st-link.is-danger:hover{display:none;}
 .sm-stat-value.st-link:hover{color:var(--green,#1a6b2f);text-decoration:none}
 .sm-stat-value.st-link:focus-visible{outline:2px solid var(--green,#1a6b2f);outline-offset:3px;border-radius:4px}
 
