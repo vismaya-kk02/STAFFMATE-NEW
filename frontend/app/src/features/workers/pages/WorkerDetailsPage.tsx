@@ -1694,7 +1694,14 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
       {(hint || worker.terminating || worker.status === "Terminated" || worker.status === "Did not start" || !!worker.report?.departure || !!worker.interest) && (
         <section className="sm-card wd-status">
           <h3 className="wd-status-title">
-            <img src="/images/worker_status.svg" alt="" className="wd-status-icon" />
+            <img
+              src="/images/worker_status.svg"
+              alt=""
+              aria-hidden="true"
+              className="wd-status-icon"
+              width={20}
+              height={20}
+            />
             Worker status and pending action
           </h3>
           {kv([
@@ -1797,12 +1804,26 @@ function WorkerDetail({ worker, extra, startWithTermination = false, onBack, onS
 
               {worker.terminating && (deregFile ? (
                 <button type="button" className="sm-btn sm-btn-primary" onClick={completeTermination}>
-                  <img src="/images/verifying_complete.svg" alt="" width={16} height={16} aria-hidden="true" />
+                  <img
+                    src="/images/verifying_complete.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="wd-verify-icon"
+                    width={16}
+                    height={16}
+                  />
                   Verify and complete termination
                 </button>
               ) : (
                 <button type="button" className="sm-btn sm-btn-outline" onClick={uploadDeregistration}>
-                  <img src="/images/upload_deregistration.svg" alt="" className="sm-btn-icon" width={16} height={16} />
+                  <img
+                    src="/images/upload_deregistration.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="sm-btn-icon wd-upload-icon"
+                    width={16}
+                    height={16}
+                  />
                   Upload deregistration document
                 </button>
               ))}
@@ -2678,6 +2699,16 @@ width:165px;
 .wd-status-title{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--text)}
 .wd-status .wd-kv{grid-template-columns:190px 1fr;align-items:center}
 .wd-status-note{margin-left:8px;color:var(--muted)}
+/* Worker status and pending action icon: same color as the heading text (light in dark theme, dark in light theme).
+   Mask over currentColor, original image pushed out of the box. */
+.wd-status-icon{
+  display:block;
+  flex:none;
+  object-position:-9999px 0;
+  background-color:currentColor;
+  -webkit-mask:url("/images/worker_status.svg") center / contain no-repeat;
+  mask:url("/images/worker_status.svg") center / contain no-repeat;
+}
 .wd-pending{display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn-text);font-size:14px;line-height:1.4}
 .wd-pending svg{flex:none}
 .wd-pending b{font-weight:600}
@@ -2720,6 +2751,33 @@ html[data-theme="dark"] .wd-departure{background:#4a3414;color:#ffd9a0}
 .wd-labour-btn{margin-top:4px;transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
 .wd-labour-btn:hover{background:var(--green-soft);border-color:var(--green);color:var(--green);transform:translateY(-1px)}
 .wd-labour-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+/* Verify and complete termination icon: same color as the button text.
+   The SVG is used as a mask over currentColor, so the original image is pushed out of the box
+   and only the colored mask shows (same technique as the pending action icon). */
+.wd-verify-icon{
+  display:block;
+  flex:none;
+  object-position:-9999px 0;
+  background-color:currentColor;
+  -webkit-mask:url("/images/verifying_complete.svg") center / contain no-repeat;
+  mask:url("/images/verifying_complete.svg") center / contain no-repeat;
+}
+/* Upload deregistration document icon: same color as the button text (white-ish in dark theme,
+   dark in light theme). Mask over currentColor, original image pushed out of the box. */
+.wd-upload-icon{
+  display:block;
+  flex:none;
+  object-position:-9999px 0;
+  background-color:currentColor;
+  -webkit-mask:url("/images/upload_deregistration.svg") center / contain no-repeat;
+  mask:url("/images/upload_deregistration.svg") center / contain no-repeat;
+}
+
+/* Dark theme: dark green icon + text on the light green button, as in the screenshot */
+html[data-theme="dark"] .wd-term .sm-btn-primary{color:#08390f}
+html[data-theme="dark"] .wd-verify-icon{background-color:#08390f}
+
 .wd-toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:1100;display:flex;align-items:center;gap:28px;padding:14px 24px;border-radius:12px;background:#2b312d;color:#fff;font-size:15px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
 .wd-toast button{padding:0;background:none;color:#9be3b0;font-size:15px;font-weight:600;cursor:pointer}
 
