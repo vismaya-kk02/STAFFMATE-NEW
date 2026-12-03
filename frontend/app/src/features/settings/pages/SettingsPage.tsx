@@ -347,7 +347,7 @@ html[data-theme="dark"] .st-link:hover{background:rgba(121,201,149,.14)}
 .st-dl dt{color:var(--muted)}
 .st-dl dd{margin:0}
 
-.sm-pill.info{background:#e3ecfb;color:#2c55b8}
+.sm-pill.info{background: #e3ecfb;color:#2c55b8}
 .sm-pill.muted{background:#eeede8;color:var(--muted)}
 
 @media (max-width:720px){
