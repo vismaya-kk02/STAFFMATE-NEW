@@ -750,16 +750,10 @@ function DailyWorkStatus({ holidayRef, onOpenWorker, initial, onConsumed }: {
 
       {reviews.length > 0 && (
         <section className="sm-card dw-review">
-         <h3>
-          <img
-            src="/images/review.svg"
-            alt=""
-            width="16"
-            height="16"
-            className="heading-icon"
-          />
-          Needs review after later Social Insurance verification
-        </h3>
+          <h3>
+            <span className="dw-review-icon" aria-hidden="true" />
+            Needs review after later Social Insurance verification
+          </h3>
           <p>
             Social Insurance evidence was verified for an earlier date. Nothing has changed automatically — an
             authorised user corrects each record with a reason.
@@ -2295,6 +2289,20 @@ const css = `
 .dw-review-btns{display:flex;gap:10px}
 .dw-foot{color:var(--muted);margin:0 0 24px}
 
+/* ---- "Needs review" heading icon: painted with currentColor so it matches the heading text in light + dark mode ---- */
+.dw-review-icon{
+  display:inline-block;
+  flex:none;
+  width:16px;
+  height:16px;
+  background-color:currentColor;
+  -webkit-mask:url(/images/review.svg) center / contain no-repeat;
+  mask:url(/images/review.svg) center / contain no-repeat;
+}
+  html[data-theme="dark"] .dw-review-icon{
+  background-color:var(--text) !important;
+}
+
 /* ---- Statistics ---- */
 .st-top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 18px;padding:22px 28px 26px;margin-bottom:19px}
 .st-scope{width:330px;max-width:100%}
@@ -2778,6 +2786,7 @@ box-shadow:none !important;
 .sm-app textarea{
   font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
+  
 `;
 
 /* ---------- Exported page: clicking a worker name opens the Workers page at the top ---------- */
